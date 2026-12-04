@@ -1,0 +1,4 @@
+venv/
+billets_pdf/
+__pycache__
+.env
