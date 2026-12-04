@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Protocole - Contrôle d'Entrée</title>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1a1a1a; color: white; margin: 0; padding: 20px; text-align: center; }
+        h2 { margin-top: 0; color: #f1c40f; }
+        #reader { width: 100%; max-width: 400px; margin: 0 auto; border-radius: 12px; overflow: hidden; border: 3px solid #444; }
+        #resultat { display: none; margin-top: 20px; padding: 25px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+        .valide { background: #28a745; }
+        .invalide { background: #dc3545; }
+        .attente { background: #f39c12; color: black; }
+        h1 { font-size: 28px; margin: 0 0 10px 0; }
+        p { font-size: 18px; margin: 5px 0; }
+        button { width: 100%; padding: 18px; font-size: 20px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; margin-top: 20px; display: none; }
+        .btn-vert { background: white; color: #28a745; }
+        .btn-rouge { background: white; color: #dc3545; }
+    </style>
+</head>
+<body>
+    <h2>  Contrôle d'Entrée</h2>
+    <div id="reader"></div>
+    
+    <div id="resultat">
+        <h1 id="titre-resultat"></h1>
+        <p id="nom-acheteur"></p>
+        <p id="infos-acheteur"></p>
+        
+        <!-- Bouton pour valider l'entrée (apparaît seulement si valide) -->
+        <button id="btn-valider" class="btn-vert" onclick="validerEntree()">  VALIDER L'ENTRÉE</button>
+        <!-- Bouton pour fermer le résultat (si erreur) -->
+        <button id="btn-fermer" class="btn-rouge" onclick="fermerResultat()">  FERMER</button>
+    </div>
+
+    <script>
+        let currentQr = "";
+        const html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 15, qrbox: 250 });
+
+        function onScanSuccess(decodedText) {
+            html5QrcodeScanner.pause(true);
+            currentQr = decodedText;
+            
+            const divResultat = document.getElementById('resultat');
+            const titre = document.getElementById('titre-resultat');
+            const nom = document.getElementById('nom-acheteur');
+            const infos = document.getElementById('infos-acheteur');
+            const btnValider = document.getElementById('btn-valider');
+            const btnFermer = document.getElementById('btn-fermer');
+
+            // Appel à l'API
+            fetch(`/api/protocole/tickets/${decodedText}`)
+                .then(res => res.json().then(data => ({ status: res.status, body: data })))
+                .then(res => {
+                    divResultat.style.display = 'block';
+                    
+                    if (res.status === 200) {
+                        // BILLET VALIDE
+                        divResultat.className = 'valide';
+                        titre.innerText = "BILLET VALIDE  ";
+                        nom.innerText = `  ${res.body.acheteur.nom_complet}`;
+                        infos.innerText = `  ${res.body.acheteur.paroisse} |  Table: ${res.body.acheteur.table_numero || '-'}`;
+                        
+                        btnValider.style.display = 'block';
+                        btnFermer.style.display = 'none';
+                    } else {
+                        // ERREUR (Déjà entré, non vendu, faux billet)
+                        divResultat.className = 'invalide';
+                        titre.innerText = "ACCÈS REFUSÉ  ";
+                        nom.innerText = res.body.detail;
+                        infos.innerText = `Billet : ${decodedText}`;
+                        
+                        btnValider.style.display = 'none';
+                        btnFermer.style.display = 'block';
+                    }
+                })
+                .catch(() => {
+                    // ERREUR RESEAU
+                    divResultat.className = 'attente';
+                    titre.innerText = "ERREUR RÉSEAU  ";
+                    nom.innerText = "Vérifiez votre connexion internet";
+                    infos.innerText = "Le billet n'a pas pu être vérifié.";
+                    
+                    btnValider.style.display = 'none';
+                    btnFermer.style.display = 'block';
+                });
+        }
+
+        html5QrcodeScanner.render(onScanSuccess);
+
+        async function validerEntree() {
+            try {
+                const res = await fetch(`/api/protocole/tickets/${currentQr}/valider`, { method: 'POST' });
+                if (res.ok) {
+                    // On affiche un message de succès temporaire
+                    document.getElementById('titre-resultat').innerText = "ENTRÉE OK  ";
+                    document.getElementById('nom-acheteur').innerText = "Bonne activité !";
+                    document.getElementById('infos-acheteur').innerText = "";
+                    document.getElementById('btn-valider').style.display = 'none';
+                    
+                    setTimeout(fermerResultat, 1500); // Ferme après 1.5 seconde
+                } else {
+                    alert("Erreur lors de la validation");
+                    fermerResultat();
+                }
+            } catch (e) {
+                alert("Erreur réseau");
+            }
+        }
+
+        function fermerResultat() {
+            document.getElementById('resultat').style.display = 'none';
+            html5QrcodeScanner.resume(); // Relance la caméra
+        }
+    </script>
+</body>
+</html>
+

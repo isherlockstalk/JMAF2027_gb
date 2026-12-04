@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bienvenue à l'Activité</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1a1a1a; color: white; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
+        .affiche { background: linear-gradient(135deg, #2c3e50, #000000); border-radius: 15px; padding: 30px; max-width: 500px; width: 100%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8); border: 2px solid #f1c40f; }
+        .logo { width: 80px; height: 80px; background: #f1c40f; border-radius: 50%; margin: 0 auto 20px auto; display: flex; justify-content: center; align-items: center; font-size: 40px; }
+        h1 { color: #f1c40f; font-size: 28px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px; }
+        h2 { font-size: 20px; margin-top: 0; margin-bottom: 30px; color: #ecf0f1; }
+        .infos { background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px; margin-bottom: 30px; }
+        .infos p { margin: 10px 0; font-size: 16px; }
+        .infos span { color: #f1c40f; font-weight: bold; }
+        .btn-continuer { display: block; width: 100%; padding: 18px; background: #28a745; color: white; text-decoration: none; border-radius: 10px; font-size: 18px; font-weight: bold; box-sizing: border-box; transition: 0.3s; }
+        .btn-continuer:active { background: #218838; transform: scale(0.98); }
+    </style>
+</head>
+<body>
+    <div class="affiche">
+        <div class="logo"> </div>
+        <h1>JMaF</h1>
+        <h2>COMITE DIOCESAIN DE JEUNE</h2>
+        
+        <div class="infos">
+            <p>  <span>Date :</span> 17 JANVIER 2027</p>
+            <p>  <span>Heure :</span> 8H à 16</p>
+            <p>  <span>Lieu :</span> A BIRAVA</p>
+            <p>  <span>Billet N° :</span> <span id="code-billet" style="color:white;">INV-0001</span></p>
+        </div>
+
+        <!-- Le bouton redirige vers la page vendeur avec le code en paramètre -->
+        <a href="#" id="btn-continuer" class="btn-continuer" onclick="continuer()">
+             Valider et Enregistrer
+        </a>
+    </div>
+
+    <script>
+        // Récupérer le code du billet depuis l'URL (ex: /affiche?code=INV-0001)
+        const urlParams = new URLSearchParams(window.location.search);
+        const codeQr = urlParams.get('code');
+        
+        if (codeQr) {
+            document.getElementById('code-billet').innerText = codeQr;
+            // On sauvegarde le code pour l'étape suivante
+            sessionStorage.setItem('code_en_cours', codeQr);
+        }
+
+        function continuer() {
+            // Redirige vers la page de vente en passant le code
+            window.location.href = `/vendeur?code=${codeQr}`;
+        }
+    </script>
+</body>
+</html>
+

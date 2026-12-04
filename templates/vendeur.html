@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Scanner un billet</title>
+    <!-- La librairie de scan caméra -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f4f4; margin: 0; padding: 15px; }
+        .header { display: flex; justify-content: space-between; align-items: center; background: white; padding: 10px 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .header h3 { margin: 0; font-size: 16px; color: #333; }
+        .logout { color: #dc3545; text-decoration: none; font-weight: bold; font-size: 14px; }
+        /* Conteneur de la caméra */
+        #reader { width: 100%; border-radius: 12px; overflow: hidden; background: black; margin-bottom: 15px; }
+        /* Formulaire de vente */
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: none; }
+        .card h3 { margin-top: 0; color: #333; font-size: 18px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .card h3 span { color: #007bff; }
+        input { width: 100%; padding: 14px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        button { width: 100%; padding: 15px; background: #28a745; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; margin-top: 10px; cursor: pointer; transition: 0.2s; }
+        button:active { background: #218838; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+<!-- En-tête avec le nom du vendeur -->
+    <div class="header">
+        <h3>  <span id="nom-vendeur">Vendeur</span></h3>
+        <a href="/" class="logout" onclick="localStorage.clear()">Déconnexion</a>
+    </div>
+
+    <!-- La caméra (masquée si on vient de l'affiche) -->
+    <div id="reader"></div>
+    <!-- Le formulaire (caché par défaut, affiché après scan) -->
+    <div class="card" id="formulaire">
+        <h3>Billet scanné : <span id="code-billet"></span></h3>
+        <input type="text" id="nom" placeholder="Nom complet de l'invité">
+        <input type="text" id="paroisse" placeholder="Paroisse">
+        <input type="text" id="table" placeholder="Numéro de table (Optionnel)">
+        <button onclick="enregistrerVente()" id="btn-enregistrer">  Valider la vente</button>
+    </div>
+
+    <script>
+        // --- 1. VÉRIFICATION DE LA CONNEXION VENDEUR ---
+        const vendeurId = localStorage.getItem('vendeur_id');
+        const vendeurNom = localStorage.getItem('vendeur_nom');
+        if (!vendeurId) {
+            window.location.href = '/'; // Redirige vers login si pas connecté
+        }
+        document.getElementById('nom-vendeur').innerText = vendeurNom;
+
+        let codeQrScanne = "";
+        // --- 2. GESTION DU SCAN CAMÉRA ---
+        const html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: {width: 300, height: 300 }});
+
+        function onScanSuccess(decodedText) {
+            html5QrcodeScanner.pause(true); // On coupe la caméra
+            codeQrScanne = decodedText;
+            // On vérifie le billet sur le serveur
+            fetch(`/api/tickets/${decodedText}`)
+                    .then(res => res.json().then(data => ({ status: res.status, body: data })))
+                    .then(res => {
+                        if (res.status === 200) {
+                            document.getElementById('code-billet').innerText = decodedText;
+                            document.getElementById('formulaire').style.display = 'block';
+                        } else {
+                            alert(res.body.detail); // Affiche l'erreur (ex: déjà vendu)
+                            html5QrcodeScanner.resume();
+                        }
+                    }).catch(() => {
+                        alert("Erreur réseau. Vérifiez votre connexion.");
+                        html5QrcodeScanner.resume();
+                    });
+                }
+
+                // --- 3. GESTION DE L'ARRIVÉE DEPUIS L'AFFICHE ---
+                // Si l'URL contient ?code=INV-XXXX (venant de la page affiche.html)
+                const urlParams = new URLSearchParams(window.location.search);
+                const codeDepuisUrl = urlParams.get('code');
+
+                if (codeDepuisUrl) {
+                    // On cache la caméra et on affiche directement le formulaire
+                    document.getElementById('reader').style.display = 'none';
+                    codeQrScanne = codeDepuisUrl;
+                    document.getElementById('code-billet').innerText = codeDepuisUrl;
+                    document.getElementById('formulaire').style.display = 'block';
+                } else {
+                    // Sinon, on lance la caméra normalement
+                    html5QrcodeScanner.render(onScanSuccess);
+                }
+
+                // --- 4. ENREGISTREMENT DE LA VENTE ---
+                async function enregistrerVente() {
+                    const nom = document.getElementById('nom').value.trim();
+                    const paroisse = document.getElementById('paroisse').value.trim();
+                    const table = document.getElementById('table').value.trim();
+
+                if (!nom || !paroisse) {
+                    alert("Veuillez remplir le nom et la paroisse.");
+                    return;
+                }
+
+                const btn = document.getElementById('btn-enregistrer');
+                btn.disabled = true;
+                btn.innerText = "Enregistrement...";
+
+                const data = { 
+                    nom_complet: nom, 
+                    paroisse: paroisse, 
+                    table_numero: table, 
+                    vendeur_id: parseInt(vendeurId) 
+                };
+
+                try {
+                    const res = await fetch(`/api/tickets/${codeQrScanne}/vendre`, {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(data)
+                    });
+
+                    if (res.ok) {
+                        alert("  Vente enregistrée avec succès !");
+                        // On redirige vers la page vendeur vierge pour le client suivant
+                        window.location.href = '/vendeur';
+                    } else {
+                        const err = await res.json();
+                        alert("Erreur : " + err.detail);
+                    }
+                } catch (e) {
+                    alert("Erreur serveur lors de l'enregistrement.");
+                } finally {
+                    btn.disabled = false;
+                    btn.innerText = "  Valider la vente";
+                }
+            }
+    </script>
+</body>
+</html>
+

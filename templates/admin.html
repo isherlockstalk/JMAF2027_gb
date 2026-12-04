@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Tableau de Bord</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #eef2f5; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { color: #333; text-align: center; }
+        .cards { display: flex; gap: 15px; margin-bottom: 30px; }
+        .card { background: white; padding: 20px; border-radius: 12px; flex: 1; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .card h3 { margin: 0; color: #666; font-size: 16px; }
+        .card p { font-size: 32px; margin: 10px 0 0 0; font-weight: bold; }
+        .card.dispo p { color: #f39c12; }
+        .card.vendu p { color: #007bff; }
+        .card.entre p { color: #28a745; }
+        
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; color: #333; font-weight: bold; }
+        tr:last-child td { border-bottom: none; }
+        .top-vendeur { background: #fff3cd; }
+        #erreur { color: red; text-align: center; font-weight: bold; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>  Tableau de Bord</h1>
+        
+        <div class="cards">
+            <div class="card dispo"><h3>Disponibles</h3><p id="stat-dispo">-</p></div>
+            <div class="card vendu"><h3>Vendus</h3><p id="stat-vendu">-</p></div>
+            <div class="card entre"><h3>Entrées</h3><p id="stat-entre">-</p></div>
+        </div>
+
+        <h2 style="color:#333;">  Classement des Vendeurs</h2>
+        <table>
+            <thead>
+                <tr><th>Code</th><th>Nom du Vendeur</th><th>Billets Vendus</th></tr>
+            </thead>
+            <tbody id="table-vendeurs">
+                <tr><td colspan="3" style="text-align:center;">Chargement...</td></tr>
+            </tbody>
+        </table>
+
+        <p id="erreur"></p>
+    </div>
+
+    <script>
+        async function chargerStats() {
+            try {
+                // 1. Stats globales
+                const resStats = await fetch('/api/admin/stats');
+                if (!resStats.ok) throw new Error("Erreur API Stats");
+                const stats = await resStats.json();
+                
+                document.getElementById('stat-dispo').innerText = stats.DISPONIBLE;
+                document.getElementById('stat-vendu').innerText = stats.VENDU;
+                document.getElementById('stat-entre').innerText = stats.ENTRE;
+
+                // 2. Vendeurs
+                const resVendeurs = await fetch('/api/admin/vendeurs');
+                if (!resVendeurs.ok) throw new Error("Erreur API Vendeurs");
+                const vendeurs = await resVendeurs.json();
+                
+                const tbody = document.getElementById('table-vendeurs');
+                tbody.innerHTML = '';
+                
+                if (vendeurs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Aucun vendeur</td></tr>';
+                } else {
+                    vendeurs.forEach((v, index) => {
+                        const tr = document.createElement('tr');
+                        if (index === 0 && v.ventes > 0) tr.className = 'top-vendeur';
+                        tr.innerHTML = `
+                            <td><strong>${v.code_vendeur}</strong></td>
+                            <td>${v.nom_complet}</td>
+                            <td style="font-weight:bold; color:${v.ventes > 0 ? '#007bff' : '#999'}">${v.ventes}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+                document.getElementById('erreur').innerText = ""; // Efface l'erreur si succès
+            } catch (e) {
+                document.getElementById('erreur').innerText = "  Impossible de charger les données. Vérifiez que le serveur est lancé.";
+                console.error(e);
+            }
+        }
+
+        chargerStats();
+        setInterval(chargerStats, 3000); // Rafraîchit toutes les 3s
+    </script>
+</body>
+</html>
+

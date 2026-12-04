@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Connexion - Vendeur</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #eef2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 90%; max-width: 400px; text-align: center; }
+        h2 { color: #333; margin-bottom: 20px; }
+        input { width: 100%; padding: 14px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        button { width: 100%; padding: 15px; background: #007bff; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 15px; }
+        button:active { background: #0056b3; }
+        .erreur { color: red; font-size: 14px; margin-top: 10px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>  Espace Vendeur</h2>
+        <input type="text" id="code" placeholder="Code Vendeur (ex: V09)" autocapitalize="characters">
+        <input type="password" id="pin" placeholder="Code PIN" inputmode="numeric">
+        <button onclick="login()">Se connecter</button>
+        <p class="erreur" id="erreur-msg"></p>
+    </div>
+
+    <script>
+        async function login() {
+            const code_vendeur = document.getElementById('code').value.trim();
+            const pin_code = document.getElementById('pin').value.trim();
+            const errMsg = document.getElementById('erreur-msg');
+
+            if (!code_vendeur || !pin_code) {
+                errMsg.innerText = "Veuillez remplir tous les champs.";
+                errMsg.style.display = 'block';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/seller-login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({code_vendeur, pin_code})
+                });
+                
+                if (res.ok) {
+                    const data = await res.json();
+                    // On sauvegarde l'ID et le nom du vendeur dans le téléphone
+                    localStorage.setItem('vendeur_id', data.vendeur.id);
+                    localStorage.setItem('vendeur_nom', data.vendeur.nom_complet);
+                    // Redirection vers l'interface de scan
+                    window.location.href = '/vendeur';
+                } else {
+                    errMsg.innerText = "Code ou PIN incorrect.";
+                    errMsg.style.display = 'block';
+                }
+            } catch (e) {
+                errMsg.innerText = "Erreur de connexion au serveur.";
+                errMsg.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
+
