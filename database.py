@@ -3,10 +3,11 @@ import psycopg2
 from psycopg2.extras import RealDictCursor
 from dotenv import load_dotenv
 
+# Charge les variables depuis le fichier .env (pour le local)
 load_dotenv()
 
 def get_db_connection():
-    # Render fournit une variable DATABASE_URL. En local, on utilise le .env
+    # Si on est sur Render, la variable DATABASE_URL existe.
     database_url = os.getenv("DATABASE_URL")
     
     if database_url:
@@ -15,6 +16,7 @@ def get_db_connection():
             database_url = database_url.replace("postgres://", "postgresql://", 1)
         conn = psycopg2.connect(database_url, cursor_factory=RealDictCursor)
     else:
+        # Sinon, on utilise les identifiants locaux du fichier .env
         conn = psycopg2.connect(
             dbname=os.getenv("DB_NAME"),
             user=os.getenv("DB_USER"),
