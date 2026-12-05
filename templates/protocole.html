@@ -4,94 +4,155 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Protocole - Contrôle d'Entrée</title>
+    <!-- Bibliothèque de scan -->
     <script src="https://unpkg.com/html5-qrcode"></script>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1a1a1a; color: white; margin: 0; padding: 20px; text-align: center; }
         h2 { margin-top: 0; color: #f1c40f; }
-        #reader { width: 100%; max-width: 400px; margin: 0 auto; border-radius: 12px; overflow: hidden; border: 3px solid #444; }
+        
+        /* Le conteneur de la caméra (caché au début) */
+        #reader { width: 100%; max-width: 400px; margin: 0 auto; border-radius: 12px; overflow: hidden; border: 3px solid #444; display: none; }
+        
+        /* Le gros bouton pour démarrer */
+        #btn-start { background: #28a745; color: white; border: none; padding: 20px; font-size: 20px; border-radius: 10px; width: 100%; max-width: 400px; margin: 20px auto; display: block; cursor: pointer; font-weight: bold; }
+        
+        /* Le résultat du scan */
         #resultat { display: none; margin-top: 20px; padding: 25px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
         .valide { background: #28a745; }
         .invalide { background: #dc3545; }
         .attente { background: #f39c12; color: black; }
         h1 { font-size: 28px; margin: 0 0 10px 0; }
         p { font-size: 18px; margin: 5px 0; }
-        button { width: 100%; padding: 18px; font-size: 20px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; margin-top: 20px; display: none; }
+        
+        /* Boutons d'action */
+        .action-btn { width: 100%; padding: 15px; font-size: 18px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; margin-top: 15px; }
         .btn-vert { background: white; color: #28a745; }
         .btn-rouge { background: white; color: #dc3545; }
     </style>
 </head>
 <body>
     <h2>  Contrôle d'Entrée</h2>
+    
+    <!-- Le bouton qui lance la caméra (OBLIGATOIRE sur mobile) -->
+    <button id="btn-start" onclick="demarrerCamera()">  Ouvrir la caméra</button>
+
+    <!-- La zone où la caméra va s'afficher -->
     <div id="reader"></div>
     
+    <!-- La zone des résultats -->
     <div id="resultat">
         <h1 id="titre-resultat"></h1>
         <p id="nom-acheteur"></p>
         <p id="infos-acheteur"></p>
         
-        <!-- Bouton pour valider l'entrée (apparaît seulement si valide) -->
-        <button id="btn-valider" class="btn-vert" onclick="validerEntree()">  VALIDER L'ENTRÉE</button>
-        <!-- Bouton pour fermer le résultat (si erreur) -->
-        <button id="btn-fermer" class="btn-rouge" onclick="fermerResultat()">  FERMER</button>
+        <button id="btn-valider" class="action-btn btn-vert" onclick="validerEntree()" style="display: none;">  VALIDER L'ENTRÉE</button>
+        <button id="btn-fermer" class="action-btn btn-rouge" onclick="fermerResultat()" style="display: none;">  FERMER</button>
     </div>
 
-    <!-- Ajoutez ce bouton dans votre HTML, juste avant la div #reader -->
-<button id="btn-start-scan" style="width: 100%; padding: 15px; font-size: 18px; background: #28a745; color: white; border: none; border-radius: 8px; margin-bottom: 15px;">  Démarrer le scan</button>
+    <script>
+        let html5QrCode = null;
+        let currentQr = "";
 
-<div id="reader" style="display: none;"></div>
-<div id="resultat" style="display: none;"></div>
+        // Fonction pour démarrer la caméra
+        async function demarrerCamera() {
+            // On cache le bouton et on montre la div
+            document.getElementById('btn-start').style.display = 'none';
+            document.getElementById('reader').style.display = 'block';
 
-<script>
-    // ... (garder le début de votre script avec la variable vendeurId, etc.)
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode("reader");
+            }
 
-    let html5QrCode = null;
-    const btnStart = document.getElementById('btn-start-scan');
-    const readerDiv = document.getElementById('reader');
-
-    // Fonction appelée quand un scan réussit
-    function onScanSuccess(decodedText) {
-        // On arrête la caméra
-        if (html5QrCode) {
-            html5QrCode.stop().then(() => {
-                html5QrCode.clear();
-                readerDiv.style.display = 'none';
-                btnStart.style.display = 'block';
-            }).catch(err => console.error("Erreur arrêt caméra", err));
-        }
-        // ... (garder votre logique de vérification du billet ici)
-        // Exemple : fetch(`/api/protocole/tickets/${decodedText}`)...
-    }
-
-    // Fonction pour démarrer la caméra
-    async function startScan() {
-        btnStart.style.display = 'none';
-        readerDiv.style.display = 'block';
-
-        if (!html5QrCode) {
-            html5QrCode = new Html5Qrcode("reader");
+            try {
+                // On demande la caméra arrière (environment)
+                await html5QrCode.start(
+                    { facingMode: "environment" }, 
+                    { fps: 15, qrbox: { width: 250, height: 250 } },
+                    onScanSuccess
+                );
+            } catch (err) {
+                console.error(err);
+                alert("Erreur caméra : " + err);
+                // En cas d'erreur, on remet le bouton
+                document.getElementById('btn-start').style.display = 'block';
+                document.getElementById('reader').style.display = 'none';
+            }
         }
 
-        try {
-            // On demande explicitement la caméra arrière (environment)
-            await html5QrCode.start(
-                { facingMode: "environment" }, 
-                { fps: 10, qrbox: { width: 250, height: 250 } },
-                onScanSuccess
-            );
-        } catch (err) {
-            console.error("Erreur de démarrage caméra:", err);
-            alert("Impossible d'accéder à la caméra. Vérifiez les permissions de votre navigateur.");
-            btnStart.style.display = 'block';
-            readerDiv.style.display = 'none';
+        // Fonction quand un code est scanné
+        async function onScanSuccess(decodedText) {
+            // On arrête la caméra immédiatement
+            await html5QrCode.stop();
+            document.getElementById('reader').style.display = 'none';
+            currentQr = decodedText;
+            
+            const divResultat = document.getElementById('resultat');
+            const titre = document.getElementById('titre-resultat');
+            const nom = document.getElementById('nom-acheteur');
+            const infos = document.getElementById('infos-acheteur');
+            const btnValider = document.getElementById('btn-valider');
+            const btnFermer = document.getElementById('btn-fermer');
+
+            divResultat.style.display = 'block';
+
+            // Vérification sur le serveur
+            fetch(`/api/protocole/tickets/${decodedText}`)
+                .then(res => res.json().then(data => ({ status: res.status, body: data })))
+                .then(res => {
+                    if (res.status === 200) {
+                        divResultat.className = 'valide';
+                        titre.innerText = "BILLET VALIDE  ";
+                        nom.innerText = `  ${res.body.acheteur.nom_complet}`;
+                        infos.innerText = `  ${res.body.acheteur.paroisse} |  Table: ${res.body.acheteur.table_numero || '-'}`;
+                        
+                        btnValider.style.display = 'block';
+                        btnFermer.style.display = 'none';
+                    } else {
+                        divResultat.className = 'invalide';
+                        titre.innerText = "ACCÈS REFUSÉ  ";
+                        nom.innerText = res.body.detail;
+                        infos.innerText = `Billet : ${decodedText}`;
+                        
+                        btnValider.style.display = 'none';
+                        btnFermer.style.display = 'block';
+                    }
+                })
+                .catch(() => {
+                    divResultat.className = 'attente';
+                    titre.innerText = "ERREUR RÉSEAU  ";
+                    nom.innerText = "Vérifiez votre connexion";
+                    infos.innerText = "";
+                    btnValider.style.display = 'none';
+                    btnFermer.style.display = 'block';
+                });
         }
-    }
 
-    // On lie le bouton au démarrage
-    btnStart.addEventListener('click', startScan);
+        // Valider l'entrée (Bouton Vert)
+        async function validerEntree() {
+            try {
+                const res = await fetch(`/api/protocole/tickets/${currentQr}/valider`, { method: 'POST' });
+                if (res.ok) {
+                    document.getElementById('titre-resultat').innerText = "ENTRÉE OK  ";
+                    document.getElementById('nom-acheteur').innerText = "Bonne activité !";
+                    document.getElementById('infos-acheteur').innerText = "";
+                    document.getElementById('btn-valider').style.display = 'none';
+                    
+                    setTimeout(fermerResultat, 1500);
+                } else {
+                    alert("Erreur lors de la validation");
+                    fermerResultat();
+                }
+            } catch (e) {
+                alert("Erreur réseau");
+            }
+        }
 
-    // ... (le reste de votre code pour gérer la validation d'entrée)
-</script>
-
+        // Fermer le résultat et réinitialiser
+        function fermerResultat() {
+            document.getElementById('resultat').style.display = 'none';
+            document.getElementById('btn-start').style.display = 'block';
+        }
+    </script>
 </body>
-</html>
+</html>script>
 
