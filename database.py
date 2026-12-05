@@ -8,7 +8,7 @@ load_dotenv()
 
 def get_db_connection():
     # Si on est sur Render, la variable DATABASE_URL existe.
-    database_url = os.getenv("DATABASE_URL")
+    database_url = os.getenv("postgresql://admin_billets:XehOhfiqHb1VohpviOFEaRNq7ZmBQImu@dpg-dc9koai9lscs7391ghd0-a.frankfurt-postgres.render.com/gestion_billets")
     
     if database_url:
         # Render utilise parfois 'postgres://', psycopg2 veut 'postgresql://'
