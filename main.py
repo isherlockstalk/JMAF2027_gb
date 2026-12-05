@@ -1,14 +1,12 @@
-from fastapi import FastAPI, HTTPException, Depends
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 from database import get_db_connection
+import csv
+import io
 
-# Initialisation de l'application
-app = FastAPI(title="Gestion Billets - Tout-en-un", version="1.0")
-
-# Configuration pour servir les fichiers HTML
+app = FastAPI(title="Gestion Billets - Jmaf 2027", version="1.0")
 templates = Jinja2Templates(directory="templates")
 
 # ==========================================
@@ -30,28 +28,23 @@ class EnregistrementAcheteur(BaseModel):
 # ==========================================
 @app.get("/", response_class=HTMLResponse)
 def page_login(request: Request):
-    """Page de connexion pour les vendeurs"""
-    return templates.TemplateResponse(request= request, name="login.html", context={})
+    return templates.TemplateResponse(request=request, name="login.html")
 
 @app.get("/vendeur", response_class=HTMLResponse)
 def page_vendeur(request: Request):
-    """Interface de scan et de vente pour les vendeurs"""
-    return templates.TemplateResponse(request= request, name="vendeur.html", context={})
+    return templates.TemplateResponse(request=request, name="vendeur.html")
 
 @app.get("/protocole", response_class=HTMLResponse)
 def page_protocole(request: Request):
-    """Interface de contrôle d'entrée pour le jour J"""
-    return templates.TemplateResponse(request= request, name="protocole.html", context={})
+    return templates.TemplateResponse(request=request, name="protocole.html")
 
 @app.get("/admin", response_class=HTMLResponse)
 def page_admin(request: Request):
-    """Tableau de bord pour les organisateurs"""
-    return templates.TemplateResponse(request= request, name="admin.html", context={})
+    return templates.TemplateResponse(request=request, name="admin.html")
 
 @app.get("/affiche", response_class=HTMLResponse)
 def page_affiche(request: Request):
-    """L'affiche de l'activite"""
-    return templates.TemplateResponse(request= request, name="affiche.html", context={})
+    return templates.TemplateResponse(request=request, name="affiche.html")
 
 
 # ==========================================
@@ -59,7 +52,6 @@ def page_affiche(request: Request):
 # ==========================================
 @app.post("/api/auth/seller-login")
 def login_vendeur(data: LoginVendeur):
-    """Authentification du vendeur"""
     conn = get_db_connection()
     try:
         with conn.cursor() as cur:
@@ -78,7 +70,6 @@ def login_vendeur(data: LoginVendeur):
 
 @app.get("/api/tickets/{code_qr}")
 def scanner_billet(code_qr: str):
-    """Vérifie si un billet est valide et prêt à être vendu"""
     conn = get_db_connection()
     try:
         with conn.cursor() as cur:
@@ -98,11 +89,9 @@ def scanner_billet(code_qr: str):
 
 @app.post("/api/tickets/{code_qr}/vendre")
 def vendre_billet(code_qr: str, data: EnregistrementAcheteur):
-    """Enregistre l'acheteur et passe le billet en statut VENDU"""
     conn = get_db_connection()
     try:
         with conn.cursor() as cur:
-            # On verrouille la ligne pour éviter la double vente
             cur.execute("SELECT id, statut FROM tickets WHERE code_qr_unique = %s FOR UPDATE", (code_qr,))
             ticket = cur.fetchone()
             
@@ -111,13 +100,11 @@ def vendre_billet(code_qr: str, data: EnregistrementAcheteur):
             if ticket["statut"] != "DISPONIBLE":
                 raise HTTPException(status_code=400, detail="Billet déjà vendu ou invalide")
 
-            # Insertion de l'acheteur
             cur.execute(
                 "INSERT INTO buyers (ticket_id, nom_complet, paroisse, table_numero) VALUES (%s, %s, %s, %s)",
                 (ticket["id"], data.nom_complet, data.paroisse, data.table_numero)
             )
             
-            # Mise à jour du billet
             cur.execute(
                 "UPDATE tickets SET statut = 'VENDU', seller_id = %s WHERE id = %s",
                 (data.vendeur_id, ticket["id"])
@@ -140,7 +127,6 @@ def vendre_billet(code_qr: str, data: EnregistrementAcheteur):
 # ==========================================
 @app.get("/api/protocole/tickets/{code_qr}")
 def controler_billet(code_qr: str):
-    """Vérifie les infos de l'acheteur avant l'entrée"""
     conn = get_db_connection()
     try:
         with conn.cursor() as cur:
@@ -166,7 +152,6 @@ def controler_billet(code_qr: str):
 
 @app.post("/api/protocole/tickets/{code_qr}/valider")
 def valider_entree(code_qr: str):
-    """Valide définitivement l'entrée (bouton vert)"""
     conn = get_db_connection()
     try:
         with conn.cursor() as cur:
@@ -176,7 +161,6 @@ def valider_entree(code_qr: str):
             if not ticket or ticket["statut"] != "VENDU":
                 raise HTTPException(status_code=400, detail="Billet non valide pour l'entrée")
 
-            # Mise à jour du billet et de l'acheteur
             cur.execute("UPDATE tickets SET statut = 'ENTRE' WHERE id = %s", (ticket["id"],))
             cur.execute(
                 "UPDATE buyers SET entree_validee = TRUE, date_entree = CURRENT_TIMESTAMP WHERE ticket_id = %s", 
@@ -196,14 +180,13 @@ def valider_entree(code_qr: str):
 
 
 # ==========================================
-# 5. API ADMIN (Statistiques)
+# 5. API ADMIN (Statistiques et Export)
 # ==========================================
 @app.get("/api/admin/stats")
 def stats_globales():
     conn = get_db_connection()
     try:
         with conn.cursor() as cur:
-            # On compte les billets par statut
             cur.execute("SELECT statut, COUNT(*) as total FROM tickets GROUP BY statut")
             resultats = cur.fetchall()
             
@@ -218,22 +201,18 @@ def stats_globales():
                     total_vendus += row["total"]
                 elif row["statut"] == "ENTRE":
                     total_entrees = row["total"]
-                    total_vendus += row["total"] # Un billet entré est aussi un billet vendu !
+                    total_vendus += row["total"]
 
-            stats = {
+            return {
                 "DISPONIBLE": total_dispos,
-                "VENDU": total_vendus, # Le total des ventes réelles
+                "VENDU": total_vendus,
                 "ENTRE": total_entrees
             }
-            
-            return stats
     finally:
         conn.close()
 
-
 @app.get("/api/admin/vendeurs")
 def stats_vendeurs():
-    """Classement des vendeurs par nombre de billets vendus"""
     conn = get_db_connection()
     try:
         with conn.cursor() as cur:
@@ -245,6 +224,49 @@ def stats_vendeurs():
                 ORDER BY ventes DESC
             """)
             return cur.fetchall()
+    finally:
+        conn.close()
+
+@app.get("/api/admin/export-csv")
+def export_csv():
+    conn = get_db_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT b.nom_complet, b.paroisse, b.table_numero, 
+                       s.code_vendeur, b.entree_validee, b.date_entree, t.code_qr_unique
+                FROM buyers b
+                JOIN tickets t ON b.ticket_id = t.id
+                LEFT JOIN sellers s ON t.seller_id = s.id
+                ORDER BY b.nom_complet ASC
+            """)
+            acheteurs = cur.fetchall()
+
+            output = io.StringIO()
+            writer = csv.writer(output, delimiter=';')
+            
+            writer.writerow(['Nom Complet', 'Paroisse', 'Table', 'Vendeur', 'Billet', 'Est Entré', 'Heure Entrée'])
+            
+            for a in acheteurs:
+                est_entre = "Oui" if a['entree_validee'] else "Non"
+                heure = a['date_entree'].strftime("%H:%M") if a['date_entree'] else "-"
+                writer.writerow([
+                    a['nom_complet'], 
+                    a['paroisse'], 
+                    a['table_numero'] or "-", 
+                    a['code_vendeur'] or "-",
+                    a['code_qr_unique'],
+                    est_entre,
+                    heure
+                ])
+            
+            output.seek(0)
+            
+            return StreamingResponse(
+                iter([output.getvalue()]), 
+                media_type="text/csv", 
+                headers={"Content-Disposition": "attachment; filename=participants.csv"}
+            )
     finally:
         conn.close()
 
