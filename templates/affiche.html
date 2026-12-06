@@ -6,7 +6,6 @@
     <title>JMAF 2027 - Ma Carte</title>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     <style>
-        /* --- RESET & FOND --- */
         * { box-sizing: border-box; }
         body { 
             font-family: 'Space Grotesk', sans-serif; 
@@ -15,7 +14,7 @@
             background-size: 20px 20px;
             color: white; 
             margin: 0; 
-            padding: 15px; 
+            padding: 10px; 
             display: flex; 
             justify-content: center; 
             align-items: center; 
@@ -23,78 +22,77 @@
             flex-direction: column;
         }
         
-        /* --- LA CARTE CARRÉE --- */
+        /* --- LA CARTE CARRÉE QUI PREND TOUTE LA PLACE --- */
         .card-container { 
             position: relative; 
             width: 100%; 
-            max-width: 500px; /* Taille max pour l'écran */
-            aspect-ratio: 1 / 1; /* FORCE LE CARRÉ PARFAIT */
+            max-width: 600px; /* Plus grand sur PC */
+            aspect-ratio: 1 / 1; /* Force le carré */
             background: #222222; 
-            border: 3px solid #fbbf24; 
+            border: 4px solid #fbbf24; 
             border-radius: 20px; 
-            padding: 15px; 
+            padding: 20px; /* Marges internes */
             display: flex;
             flex-direction: column;
-            justify-content: space-between; /* Répartit l'espace */
+            justify-content: space-between; /* Répartit l'espace équitablement */
             align-items: center;
             box-shadow: 0 20px 50px rgba(0,0,0,0.5);
             overflow: hidden;
         }
         
         /* --- EN-TÊTE --- */
-        .header { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+        .header { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; }
         .logo-area { display: flex; align-items: center; gap: 8px; }
-        .logo-bracket { font-family: 'Space Mono', monospace; color: #fbbf24; font-size: 20px; font-weight: bold; }
-        .logo-text { font-size: 15px; font-weight: 700; line-height: 1; }
-        .logo-sub { font-size: 8px; font-family: 'Space Mono', monospace; background: white; color: black; padding: 2px 6px; border-radius: 10px; display: inline-block; margin-top: 3px;}
+        .logo-bracket { font-family: 'Space Mono', monospace; color: #fbbf24; font-size: 24px; font-weight: bold; }
+        .logo-text { font-size: 20px; font-weight: 700; line-height: 1; }
+        .logo-sub { font-size: 9px; font-family: 'Space Mono', monospace; background: white; color: black; padding: 2px 8px; border-radius: 10px; display: inline-block; margin-top: 4px;}
         
-        .year-area { text-align: right; border: 1px solid #fbbf24; padding: 4px 10px; border-radius: 10px; }
-        .year { font-size: 16px; font-weight: 700; color: white; }
-        .year-sub { font-size: 7px; color: #a3a3a3; text-transform: uppercase; }
+        .year-area { text-align: right; border: 1px solid #fbbf24; padding: 5px 12px; border-radius: 12px; }
+        .year { font-size: 22px; font-weight: 700; color: white; }
+        .year-sub { font-size: 8px; color: #a3a3a3; text-transform: uppercase; }
 
         /* --- BADGES --- */
         .badges { width: 100%; display: flex; gap: 8px; margin-top: 5px; }
-        .badge-yellow { background: #fbbf24; color: black; font-size: 8px; font-weight: 700; padding: 3px 8px; border-radius: 15px; }
-        .badge-outline { border: 1px solid #555; color: #a3a3a3; font-family: 'Space Mono', monospace; font-size: 8px; padding: 3px 8px; border-radius: 15px; }
+        .badge-yellow { background: #fbbf24; color: black; font-size: 10px; font-weight: 700; padding: 4px 12px; border-radius: 15px; }
+        .badge-outline { border: 1px solid #555; color: #a3a3a3; font-family: 'Space Mono', monospace; font-size: 10px; padding: 4px 12px; border-radius: 15px; }
 
-        /* --- PHOTO CARRÉE --- */
-        .photo-area { display: flex; flex-direction: column; align-items: center; }
+        /* --- PHOTO (Taille relative pour s'adapter) --- */
+        .photo-area { display: flex; flex-direction: column; align-items: center; width: 100%; }
         .photo-frame { 
-            width: 150px; 
-            height: 150px; 
-            border-radius: 12px; 
+            width: 35%; /* Prend 35% de la largeur du carré */
+            aspect-ratio: 1/1; 
+            border-radius: 15px; 
             border: 3px solid #fbbf24; 
             background: #000; 
             position: relative; 
             overflow: hidden;
-            box-shadow: 5px 5px 0px rgba(251, 191, 36, 0.2); 
+            box-shadow: 6px 6px 0px rgba(251, 191, 36, 0.2); 
         }
         #photo-souvenir { width: 100%; height: 100%; object-fit: cover; display: none; }
         #photo-placeholder { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 40px; color: #333; }
-        .photo-tag { position: absolute; bottom: 5px; right: 5px; background: white; color: black; font-size: 7px; font-weight: 700; font-family: 'Space Mono', monospace; padding: 2px 5px; border-radius: 5px; }
+        .photo-tag { position: absolute; bottom: 5px; right: 5px; background: white; color: black; font-size: 8px; font-weight: 700; font-family: 'Space Mono', monospace; padding: 2px 6px; border-radius: 6px; }
         .photo-tag span { color: #ef4444; }
-        .zigzag { display: flex; gap: 2px; justify-content: center; margin-top: 5px; }
-        .zigzag div { width: 5px; height: 5px; background: #fbbf24; transform: rotate(45deg); }
+        .zigzag { display: flex; gap: 2px; justify-content: center; margin-top: 8px; }
+        .zigzag div { width: 6px; height: 6px; background: #fbbf24; transform: rotate(45deg); }
 
         /* --- INFOS PARTICIPANT --- */
-        .user-info { text-align: center; }
-        .badge-slogan { background: #fbbf24; color: black; font-size: 8px; font-weight: 700; padding: 3px 10px; border-radius: 15px; display: inline-block; margin-bottom: 4px; }
-        .user-name { font-size: 20px; font-weight: 700; margin: 0; }
-        .user-parish { font-size: 10px; color: #a3a3a3; margin-top: 1px; font-family: 'Space Mono', monospace; }
+        .user-info { text-align: center; width: 100%; }
+        .badge-slogan { background: #fbbf24; color: black; font-size: 9px; font-weight: 700; padding: 3px 12px; border-radius: 15px; display: inline-block; margin-bottom: 5px; }
+        .user-name { font-size: clamp(20px, 6vw, 30px); font-weight: 700; margin: 0; } /* S'adapte à l'écran */
+        .user-parish { font-size: 12px; color: #a3a3a3; margin-top: 2px; font-family: 'Space Mono', monospace; }
 
-        /* --- PUNCHLINE MODIFIABLE --- */
-        .quote-container { position: relative; width: 100%; padding: 0 10px; }
+        /* --- PUNCHLINE --- */
+        .quote-container { position: relative; width: 100%; padding: 0 10px; margin-top: 5px; }
         .quote-box { 
             border: 1px dashed #fbbf24; 
-            border-radius: 10px; 
-            padding: 6px; 
+            border-radius: 12px; 
+            padding: 8px; 
             background: rgba(0,0,0,0.3);
-            min-height: 35px;
+            min-height: 40px;
             display: flex;
             align-items: center;
             justify-content: center;
             text-align: center;
-            cursor: pointer;
         }
         .quote-input {
             width: 100%;
@@ -102,47 +100,36 @@
             border: none;
             color: white;
             font-family: 'Space Grotesk', sans-serif;
-            font-size: 11px;
+            font-size: 13px;
             font-weight: 700;
             text-align: center;
             outline: none;
             resize: none;
         }
-        .quote-input::placeholder { color: #555; font-style: italic; font-weight: 400; }
-        .quote-deco { position: absolute; font-family: 'Space Mono', monospace; color: #555; font-size: 20px; font-weight: bold; top: 50%; transform: translateY(-50%); }
+        .quote-deco { position: absolute; font-family: 'Space Mono', monospace; color: #555; font-size: 24px; font-weight: bold; top: 50%; transform: translateY(-50%); }
         .quote-deco.left { left: -5px; }
         .quote-deco.right { right: -5px; }
 
         /* --- FOOTER INFOS --- */
-        .footer-info { width: 100%; display: flex; justify-content: center; gap: 15px; border-top: 1px solid #333; padding-top: 8px; }
-        .info-item { display: flex; align-items: center; gap: 5px; }
-        .info-icon { border: 1px solid #555; border-radius: 5px; width: 20px; height: 20px; display: flex; justify-content: center; align-items: center; font-size: 10px; }
-        .info-text { font-size: 8px; font-weight: 700; }
-        .info-sub { font-size: 7px; color: #a3a3a3; font-family: 'Space Mono', monospace; }
+        .footer-info { width: 100%; display: flex; justify-content: center; gap: 20px; border-top: 1px solid #333; padding-top: 10px; }
+        .info-item { display: flex; align-items: center; gap: 8px; }
+        .info-icon { border: 1px solid #555; border-radius: 6px; width: 26px; height: 26px; display: flex; justify-content: center; align-items: center; font-size: 12px; }
+        .info-text { font-size: 10px; font-weight: 700; }
+        .info-sub { font-size: 8px; color: #a3a3a3; font-family: 'Space Mono', monospace; }
 
-        /* --- BOUTONS (HORS CADRE) --- */
-        .action-buttons {
-            max-width: 500px;
-            width: 100%;
-            margin: 15px auto 0 auto;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .btn { width: 100%; padding: 12px; border-radius: 10px; font-size: 13px; font-weight: 700; text-transform: uppercase; transition: 0.3s; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        /* --- BOUTONS --- */
+        .action-buttons { width: 100%; max-width: 600px; margin: 15px auto 0 auto; display: flex; flex-direction: column; gap: 10px; }
+        .btn { width: 100%; padding: 14px; border-radius: 10px; font-size: 14px; font-weight: 700; text-transform: uppercase; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; }
         .btn-vendeur { background: #fbbf24; color: #000; display: none; border: 2px solid #fbbf24; }
         .btn-photo { background: transparent; color: #fbbf24; border: 2px solid #fbbf24; display: none; }
         .btn-download { background: #10b981; color: white; display: none; }
         
-        .message-vendu { background: #10b981; color: white; padding: 5px; border-radius: 5px; font-weight: 700; text-align: center; font-size: 9px; display: none; width: 100%;}
-        .message-attente { background: #f59e0b; color: black; padding: 5px; border-radius: 5px; font-weight: 700; text-align: center; font-size: 9px; display: none; width: 100%;}
         #input-photo { display: none; }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body>
     
-    <!-- LA ZONE CARRÉE À TÉLÉCHARGER -->
     <div class="card-container" id="capture-zone">
         
         <div class="header">
@@ -207,11 +194,8 @@
             </div>
         </div>
         
-        <div id="msg-vendu" class="message-vendu"></div>
-        <div id="msg-attente" class="message-attente">  En attente...</div>
     </div>
     
-    <!-- BOUTONS D'ACTION -->
     <div class="action-buttons" id="action-buttons">
         <input type="file" id="input-photo" accept="image/*">
         <button id="btn-photo" class="btn btn-photo" onclick="document.getElementById('input-photo').click()">  Choisir ma photo</button>
@@ -231,7 +215,7 @@
         fetch(`/api/tickets/${codeQr}`)
             .then(res => res.json().then(data => ({ status: res.status, body: data })))
             .then(res => {
-                const msgVendu = document.getElementById('msg-vendu');
+                const msgVendu = document.getElementById('msg-vendu'); // Attention: j'ai retiré ce div du HTML pour faire de la place, mais on garde la logique
                 const msgAttente = document.getElementById('msg-attente');
                 const btnVendeur = document.getElementById('btn-vendeur');
                 const btnPhoto = document.getElementById('btn-photo');
@@ -240,12 +224,10 @@
                     if (isFromVendeur) {
                         btnVendeur.style.display = 'flex';
                     } else {
-                        msgAttente.style.display = 'block';
+                        // On ne peut pas afficher de message dans le carré, on utilise une alerte ou on laisse vide
+                        console.log("En attente...");
                     }
                 } else if (res.status === 400 && res.body.detail.includes("déjà été vendu")) {
-                    msgVendu.style.display = 'block';
-                    msgVendu.innerText = "  Billet Valide";
-                    
                     btnPhoto.style.display = 'flex';
 
                     fetch(`/api/protocole/tickets/${codeQr}`)
@@ -256,10 +238,6 @@
                                 document.getElementById('paroisse-acheteur').innerText = data.acheteur.paroisse;
                             }
                         }).catch(() => {});
-                } else {
-                    msgVendu.style.display = 'block';
-                    msgVendu.style.background = '#ef4444';
-                    msgVendu.innerText = "  " + res.body.detail;
                 }
             })
             .catch(err => console.log("Erreur de vérification", err));
@@ -282,19 +260,20 @@
             }
         });
 
-        // TÉLÉCHARGER
+        // TÉLÉCHARGER (Capture carrée parfaite)
         function telechargerSouvenir() {
             const zone = document.getElementById('capture-zone');
             document.getElementById('punchline-input').blur();
 
+            // On définit une taille de sortie fixe de 1080x1080 (Format Instagram parfait)
             html2canvas(zone, { 
                 backgroundColor: '#1a1a1a', 
-                scale: 2, // Très haute résolution
-                width: 500, // Force la largeur de sortie
-                height: 500 // Force la hauteur de sortie
+                scale: 2,
+                width: 540, 
+                height: 540
             }).then(canvas => {
                 const link = document.createElement('a');
-                link.download = `MaPhoto_JMAF_${codeQr}.png`;
+                link.download = `MaCarte_JMAF_${codeQr}.png`;
                 link.href = canvas.toDataURL("image/png");
                 link.click();
             });
