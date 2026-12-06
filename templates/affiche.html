@@ -3,52 +3,216 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Bienvenue à l'Activité</title>
+    <title>JMAF 2027 - Billet Officiel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1a1a1a; color: white; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
-        .affiche { background: linear-gradient(135deg, #2c3e50, #000000); border-radius: 15px; padding: 30px; max-width: 500px; width: 100%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.8); border: 2px solid #f1c40f; }
-        .logo { width: 80px; height: 80px; background: #f1c40f; border-radius: 50%; margin: 0 auto 20px auto; display: flex; justify-content: center; align-items: center; font-size: 40px; }
-        h1 { color: #f1c40f; font-size: 28px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px; }
-        h2 { font-size: 20px; margin-top: 0; margin-bottom: 30px; color: #ecf0f1; }
-        .infos { background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px; margin-bottom: 30px; }
-        .infos p { margin: 10px 0; font-size: 16px; }
-        .infos span { color: #f1c40f; font-weight: bold; }
-        .btn-continuer { display: block; width: 100%; padding: 18px; background: #28a745; color: white; text-decoration: none; border-radius: 10px; font-size: 18px; font-weight: bold; box-sizing: border-box; transition: 0.3s; }
-        .btn-continuer:active { background: #218838; transform: scale(0.98); }
+        body { 
+            font-family: 'Montserrat', sans-serif; 
+            background: #0f172a; /* Bleu nuit profond */
+            background-image: radial-gradient(circle at 50% 0%, #1e3a8a 0%, #0f172a 70%);
+            color: white; 
+            margin: 0; 
+            padding: 20px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            box-sizing: border-box; 
+        }
+        
+        .affiche { 
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 215, 0, 0.3); /* Bordure dorée subtile */
+            border-radius: 20px; 
+            padding: 35px 25px; 
+            max-width: 400px; 
+            width: 100%; 
+            text-align: center; 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Effet de lumière dorée en haut */
+        .affiche::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 100px;
+            background: #f1c40f;
+            filter: blur(70px);
+            opacity: 0.5;
+            z-index: 0;
+        }
+
+        .content { position: relative; z-index: 1; }
+
+        .header-icon { 
+            font-size: 45px; 
+            margin-bottom: 10px; 
+            display: inline-block;
+        }
+
+        h1 { 
+            color: #f1c40f; 
+            font-size: 32px; 
+            font-weight: 900;
+            margin: 0; 
+            text-transform: uppercase; 
+            letter-spacing: 2px;
+            text-shadow: 0 2px 10px rgba(241, 196, 15, 0.3);
+        }
+
+        h2 { 
+            font-size: 14px; 
+            font-weight: 400;
+            margin-top: 5px; 
+            margin-bottom: 25px; 
+            color: #cbd5e1; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .divider {
+            width: 50px;
+            height: 3px;
+            background: #f1c40f;
+            margin: 0 auto 25px auto;
+            border-radius: 2px;
+        }
+
+        .infos { 
+            background: rgba(0, 0, 0, 0.3); 
+            padding: 20px; 
+            border-radius: 12px; 
+            margin-bottom: 25px; 
+            text-align: left; 
+            border-left: 4px solid #f1c40f;
+        }
+
+        .infos p { 
+            margin: 12px 0; 
+            font-size: 15px; 
+            display: flex;
+            align-items: center;
+        }
+
+        .infos span.label { 
+            color: #94a3b8; 
+            width: 80px;
+            display: inline-block;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        .infos span.value { 
+            color: #ffffff; 
+            font-weight: 700;
+        }
+
+        .ticket-code {
+            background: #f1c40f;
+            color: #0f172a;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: 900;
+            font-family: monospace;
+            font-size: 16px;
+            margin-top: 15px;
+            display: inline-block;
+        }
+
+        .btn-continuer { 
+            display: block; 
+            width: 100%; 
+            padding: 18px; 
+            background: #f1c40f; 
+            color: #0f172a; 
+            text-decoration: none; 
+            border-radius: 12px; 
+            font-size: 16px; 
+            font-weight: 900; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-sizing: border-box; 
+            transition: 0.3s; 
+            border: none; 
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(241, 196, 15, 0.4);
+        }
+
+        .btn-continuer:active { 
+            transform: translateY(2px);
+            box-shadow: 0 2px 5px rgba(241, 196, 15, 0.4);
+        }
+
+        .message-vendu { 
+            background: #ef4444; 
+            color: white; 
+            padding: 15px; 
+            border-radius: 12px; 
+            font-weight: 700; 
+            margin-bottom: 20px; 
+            display: none; 
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
     <div class="affiche">
-        <div class="logo"> </div>
-        <h1>JMaF</h1>
-        <h2>COMITE DIOCESAIN DE JEUNE</h2>
-        
-        <div class="infos">
-            <p>  <span>Date :</span> 17 JANVIER 2027</p>
-            <p>  <span>Heure :</span> 8H à 16</p>
-            <p>  <span>Lieu :</span> A BIRAVA</p>
-            <p>  <span>Billet N° :</span> <span id="code-billet" style="color:white;">INV-0001</span></p>
-        </div>
+        <div class="content">
+            <div class="header-icon"> </div>
+            <h1>JMAF 2027</h1>
+            <h2>Journée Mariale de la Fraternisation</h2>
+            
+            <div class="divider"></div>
 
-        <!-- Le bouton redirige vers la page vendeur avec le code en paramètre -->
-        <a href="#" id="btn-continuer" class="btn-continuer" onclick="continuer()">
-             Valider et Enregistrer
-        </a>
+            <div class="infos">
+                <p>  <span class="label">Date</span> <span class="value">Dimanche 17 Janvier 2027</span></p>
+                <p>  <span class="label">Heure</span> <span class="value">Arrivée à 06h00</span></p>
+                <p>  <span class="label">Lieu</span> <span class="value">BIRAVA</span></p>
+            </div>
+
+            <div style="text-align: center;">
+                <span class="label" style="color:#94a3b8; font-size:12px;">Billet N°</span><br>
+                <span id="code-billet" class="ticket-code">JMAF-0001</span>
+            </div>
+
+            <div id="msg-vendu" class="message-vendu" style="margin-top: 20px;">  Ce billet a déjà été scanné ou vendu.</div>
+
+            <button id="btn-continuer" class="btn-continuer" onclick="continuer()" style="margin-top: 25px;">
+                 Enregistrer la participation
+            </button>
+        </div>
     </div>
 
     <script>
-        // Récupérer le code du billet depuis l'URL (ex: /affiche?code=INV-0001)
         const urlParams = new URLSearchParams(window.location.search);
         const codeQr = urlParams.get('code');
         
         if (codeQr) {
             document.getElementById('code-billet').innerText = codeQr;
-            // On sauvegarde le code pour l'étape suivante
-            sessionStorage.setItem('code_en_cours', codeQr);
         }
 
+        // Vérification de l'état du billet en arrière-plan
+        fetch(`/api/tickets/${codeQr}`)
+            .then(res => res.json().then(data => ({ status: res.status, body: data })))
+            .then(res => {
+                if (res.status !== 200) {
+                    // Si le billet est déjà vendu ou entré, on cache le bouton
+                    document.getElementById('btn-continuer').style.display = 'none';
+                    document.getElementById('msg-vendu').style.display = 'block';
+                    document.getElementById('msg-vendu').innerText = "  " + res.body.detail;
+                }
+            })
+            .catch(err => console.log("Erreur de vérification", err));
+
         function continuer() {
-            // Redirige vers la page de vente en passant le code
             window.location.href = `/vendeur?code=${codeQr}`;
         }
     </script>
