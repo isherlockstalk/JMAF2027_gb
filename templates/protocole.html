@@ -4,42 +4,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Protocole - Contrôle d'Entrée</title>
-    <!-- Bibliothèque de scan -->
     <script src="https://unpkg.com/html5-qrcode"></script>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1a1a1a; color: white; margin: 0; padding: 20px; text-align: center; }
         h2 { margin-top: 0; color: #f1c40f; }
-        
-        /* Le conteneur de la caméra (caché au début) */
         #reader { width: 100%; max-width: 400px; margin: 0 auto; border-radius: 12px; overflow: hidden; border: 3px solid #444; display: none; }
-        
-        /* Le gros bouton pour démarrer */
         #btn-start { background: #28a745; color: white; border: none; padding: 20px; font-size: 20px; border-radius: 10px; width: 100%; max-width: 400px; margin: 20px auto; display: block; cursor: pointer; font-weight: bold; }
-        
-        /* Le résultat du scan */
         #resultat { display: none; margin-top: 20px; padding: 25px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
         .valide { background: #28a745; }
         .invalide { background: #dc3545; }
         .attente { background: #f39c12; color: black; }
         h1 { font-size: 28px; margin: 0 0 10px 0; }
         p { font-size: 18px; margin: 5px 0; }
-        
-        /* Boutons d'action */
         .action-btn { width: 100%; padding: 15px; font-size: 18px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; margin-top: 15px; }
         .btn-vert { background: white; color: #28a745; }
         .btn-rouge { background: white; color: #dc3545; }
+        #loading { display: none; color: #f1c40f; font-size: 20px; margin-top: 20px; }
     </style>
 </head>
 <body>
     <h2>  Contrôle d'Entrée</h2>
     
-    <!-- Le bouton qui lance la caméra (OBLIGATOIRE sur mobile) -->
     <button id="btn-start" onclick="demarrerCamera()">  Ouvrir la caméra</button>
-
-    <!-- La zone où la caméra va s'afficher -->
+    <div id="loading">  Vérification en cours...</div>
     <div id="reader"></div>
     
-    <!-- La zone des résultats -->
     <div id="resultat">
         <h1 id="titre-resultat"></h1>
         <p id="nom-acheteur"></p>
@@ -53,9 +42,7 @@
         let html5QrCode = null;
         let currentQr = "";
 
-        // Fonction pour démarrer la caméra
         async function demarrerCamera() {
-            // On cache le bouton et on montre la div
             document.getElementById('btn-start').style.display = 'none';
             document.getElementById('reader').style.display = 'block';
 
@@ -64,26 +51,22 @@
             }
 
             try {
-                // On demande la caméra arrière (environment)
                 await html5QrCode.start(
                     { facingMode: "environment" }, 
                     { fps: 15, qrbox: { width: 250, height: 250 } },
                     onScanSuccess
                 );
             } catch (err) {
-                console.error(err);
                 alert("Erreur caméra : " + err);
-                // En cas d'erreur, on remet le bouton
                 document.getElementById('btn-start').style.display = 'block';
                 document.getElementById('reader').style.display = 'none';
             }
         }
 
-        // Fonction quand un code est scanné
         async function onScanSuccess(decodedText) {
-            // On arrête la caméra immédiatement
             await html5QrCode.stop();
             document.getElementById('reader').style.display = 'none';
+            document.getElementById('loading').style.display = 'block'; // On montre le chargement
             currentQr = decodedText;
             
             const divResultat = document.getElementById('resultat');
@@ -93,41 +76,51 @@
             const btnValider = document.getElementById('btn-valider');
             const btnFermer = document.getElementById('btn-fermer');
 
-            divResultat.style.display = 'block';
+            try {
+                // On ajoute un délai de sécurité (timeout) de 15 secondes pour Render
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-            // Vérification sur le serveur
-            fetch(`/api/protocole/tickets/${decodedText}`)
-                .then(res => res.json().then(data => ({ status: res.status, body: data })))
-                .then(res => {
-                    if (res.status === 200) {
-                        divResultat.className = 'valide';
-                        titre.innerText = "BILLET VALIDE  ";
-                        nom.innerText = `  ${res.body.acheteur.nom_complet}`;
-                        infos.innerText = `  ${res.body.acheteur.paroisse} |  Table: ${res.body.acheteur.table_numero || '-'}`;
-                        
-                        btnValider.style.display = 'block';
-                        btnFermer.style.display = 'none';
-                    } else {
-                        divResultat.className = 'invalide';
-                        titre.innerText = "ACCÈS REFUSÉ  ";
-                        nom.innerText = res.body.detail;
-                        infos.innerText = `Billet : ${decodedText}`;
-                        
-                        btnValider.style.display = 'none';
-                        btnFermer.style.display = 'block';
-                    }
-                })
-                .catch(() => {
-                    divResultat.className = 'attente';
-                    titre.innerText = "ERREUR RÉSEAU  ";
-                    nom.innerText = "Vérifiez votre connexion";
-                    infos.innerText = "";
+                const res = await fetch(`/api/protocole/tickets/${decodedText}`, { signal: controller.signal });
+                clearTimeout(timeoutId);
+
+                const data = await res.json();
+                document.getElementById('loading').style.display = 'none';
+                divResultat.style.display = 'block';
+
+                if (res.ok) {
+                    divResultat.className = 'valide';
+                    titre.innerText = "BILLET VALIDE  ";
+                    nom.innerText = `  ${data.acheteur.nom_complet}`;
+                    infos.innerText = `  ${data.acheteur.paroisse} |  Table: ${data.acheteur.table_numero || '-'}`;
+                    btnValider.style.display = 'block';
+                    btnFermer.style.display = 'none';
+                } else {
+                    divResultat.className = 'invalide';
+                    titre.innerText = "ACCÈS REFUSÉ  ";
+                    nom.innerText = data.detail || "Erreur inconnue";
+                    infos.innerText = `Billet : ${decodedText}`;
                     btnValider.style.display = 'none';
                     btnFermer.style.display = 'block';
-                });
+                }
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                divResultat.style.display = 'block';
+                divResultat.className = 'attente';
+                
+                if (error.name === 'AbortError') {
+                    titre.innerText = "DÉLAI DÉPASSÉ  ";
+                    nom.innerText = "Render a mis trop de temps à répondre.";
+                } else {
+                    titre.innerText = "ERREUR RÉSEAU  ";
+                    nom.innerText = "Vérifiez votre connexion internet.";
+                }
+                infos.innerText = `Code : ${decodedText}`;
+                btnValider.style.display = 'none';
+                btnFermer.style.display = 'block';
+            }
         }
 
-        // Valider l'entrée (Bouton Vert)
         async function validerEntree() {
             try {
                 const res = await fetch(`/api/protocole/tickets/${currentQr}/valider`, { method: 'POST' });
@@ -136,18 +129,16 @@
                     document.getElementById('nom-acheteur').innerText = "Bonne activité !";
                     document.getElementById('infos-acheteur').innerText = "";
                     document.getElementById('btn-valider').style.display = 'none';
-                    
                     setTimeout(fermerResultat, 1500);
                 } else {
                     alert("Erreur lors de la validation");
                     fermerResultat();
                 }
             } catch (e) {
-                alert("Erreur réseau");
+                alert("Erreur de communication avec le serveur");
             }
         }
 
-        // Fermer le résultat et réinitialiser
         function fermerResultat() {
             document.getElementById('resultat').style.display = 'none';
             document.getElementById('btn-start').style.display = 'block';
