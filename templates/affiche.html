@@ -6,11 +6,37 @@
     <title>JMAF 2027 - Mon Billet</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Montserrat', sans-serif; background: #0f172a; background-image: radial-gradient(circle at 50% 0%, #1e3a8a 0%, #0f172a 70%); color: white; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
+        body { 
+            font-family: 'Montserrat', sans-serif; 
+            background: #0f172a; 
+            background-image: radial-gradient(circle at 50% 0%, #1e3a8a 0%, #0f172a 70%); 
+            color: white; 
+            margin: 0; 
+            padding: 20px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            box-sizing: border-box; 
+        }
         
-        .affiche-container { position: relative; max-width: 400px; width: 100%; }
+        .affiche-container { 
+            position: relative; 
+            max-width: 400px; 
+            width: 100%; 
+        }
         
-        .affiche { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 215, 0, 0.3); border-radius: 20px; padding: 35px 25px; text-align: center; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8); position: relative; overflow: hidden; }
+        .affiche { 
+            background: rgba(255, 255, 255, 0.05); 
+            backdrop-filter: blur(10px); 
+            border: 1px solid rgba(255, 215, 0, 0.3); 
+            border-radius: 20px; 
+            padding: 35px 25px; 
+            text-align: center; 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8); 
+            position: relative; 
+            overflow: hidden; 
+        }
         
         /* Photo en filigrane (masquée par défaut) */
         #photo-souvenir {
@@ -18,11 +44,11 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 300px;
-            height: 300px;
+            width: 320px;
+            height: 320px;
             object-fit: cover;
-            border-radius: 50%; /* Photo ronde */
-            opacity: 0.15; /* Très transparent pour faire un effet filigrane */
+            border-radius: 50%;
+            opacity: 0.2; /* Transparence pour l'effet filigrane */
             z-index: 0;
             display: none;
             border: 4px solid rgba(241, 196, 15, 0.5);
@@ -33,18 +59,20 @@
         h1 { color: #f1c40f; font-size: 32px; font-weight: 900; margin: 0; text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 2px 10px rgba(241, 196, 15, 0.3); }
         h2 { font-size: 14px; font-weight: 400; margin-top: 5px; margin-bottom: 25px; color: #cbd5e1; text-transform: uppercase; letter-spacing: 1px; }
         .divider { width: 50px; height: 3px; background: #f1c40f; margin: 0 auto 25px auto; border-radius: 2px; }
+        
         .infos { background: rgba(0, 0, 0, 0.4); padding: 20px; border-radius: 12px; margin-bottom: 25px; text-align: left; border-left: 4px solid #f1c40f; }
         .infos p { margin: 12px 0; font-size: 15px; display: flex; align-items: center; }
         .infos span.label { color: #94a3b8; width: 80px; display: inline-block; font-size: 13px; text-transform: uppercase; }
         .infos span.value { color: #ffffff; font-weight: 700; }
+        
         .ticket-code { background: #f1c40f; color: #0f172a; padding: 5px 10px; border-radius: 5px; font-weight: 900; font-family: monospace; font-size: 16px; margin-top: 15px; display: inline-block; }
         
-        .slogan { font-size: 24px; font-weight: 900; color: #f1c40f; margin-top: 20px; text-transform: uppercase; transform: rotate(-5deg); display: none; z-index: 2; position: relative; text-shadow: 2px 2px 4px #000;}
+        .slogan { font-size: 26px; font-weight: 900; color: #f1c40f; margin-top: 20px; text-transform: uppercase; transform: rotate(-5deg); display: none; z-index: 2; position: relative; text-shadow: 2px 2px 4px #000;}
 
         /* Boutons */
         .btn { width: 100%; padding: 15px; border-radius: 12px; font-size: 15px; font-weight: 900; text-transform: uppercase; box-sizing: border-box; transition: 0.3s; border: none; cursor: pointer; margin-top: 15px; display: flex; justify-content: center; align-items: center; gap: 10px; }
         .btn-vendeur { background: #f1c40f; color: #0f172a; display: none; }
-        .btn-photo { background: #3b82f6; color: white; }
+        .btn-photo { background: #3b82f6; color: white; display: none; }
         .btn-download { background: #10b981; color: white; display: none; }
         
         .message-vendu { background: #ef4444; color: white; padding: 15px; border-radius: 12px; font-weight: 700; margin-bottom: 20px; display: none; font-size: 14px; }
@@ -53,7 +81,7 @@
         /* Input caché pour prendre la photo */
         #input-photo { display: none; }
     </style>
-    <!-- On inclut la bibliothèque pour transformer le HTML en image -->
+    <!-- Bibliothèque pour transformer le HTML en image téléchargeable -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body>
@@ -69,8 +97,8 @@
                 <div class="divider"></div>
 
                 <div class="infos">
-                    <p>  <span class="label">Date</span> <span class="value">17 Janvier 2027</span></p>
-                    <p>  <span class="label">Heure</span> <span class="value">06h00</span></p>
+                    <p>  <span class="label">Date</span> <span class="value">Dimanche 17 Janvier 2027</span></p>
+                    <p>  <span class="label">Heure</span> <span class="value">Arrivée à 06h00</span></p>
                     <p>  <span class="label">Lieu</span> <span class="value">BIRAVA</span></p>
                 </div>
 
@@ -79,22 +107,24 @@
                     <span id="code-billet" class="ticket-code">JMAF-0001</span>
                 </div>
 
+                <!-- Infos de l'acheteur (remplies si le billet est vendu) -->
                 <div id="infos-acheteur" style="display: none; margin-top: 20px; padding-top: 20px; border-top: 1px dashed #475569; text-align: left;">
                     <p style="margin: 5px 0; font-size: 14px; color: #cbd5e1;">  <strong>Nom :</strong> <span id="nom-acheteur" style="color: white;"></span></p>
                     <p style="margin: 5px 0; font-size: 14px; color: #cbd5e1;">  <strong>Paroisse :</strong> <span id="paroisse-acheteur" style="color: white;"></span></p>
                 </div>
 
-                <!-- Le fameux slogan ! -->
+                <!-- Le slogan "J'y serai" -->
                 <div id="slogan" class="slogan">J'Y SERAI !  </div>
 
+                <!-- Messages d'état -->
                 <div id="msg-vendu" class="message-vendu" style="margin-top: 20px;"></div>
                 <div id="msg-attente" class="message-attente" style="margin-top: 20px;">  En attente d'enregistrement par le vendeur...</div>
             </div>
         </div>
         
-        <!-- Les boutons d'action (en dehors de la zone à capturer) -->
-        <input type="file" id="input-photo" accept="image/*" capture="user">
-        <button id="btn-photo" class="btn btn-photo" onclick="document.getElementById('input-photo').click()">  Ajouter ma photo</button>
+        <!-- Les boutons d'action (hors de la zone capturée) -->
+        <input type="file" id="input-photo" accept="image/*">
+        <button id="btn-photo" class="btn btn-photo" onclick="document.getElementById('input-photo').click()">  Ajouter ma photo (J'y serai)</button>
         <button id="btn-download" class="btn btn-download" onclick="telechargerSouvenir()">  Télécharger mon Ticket</button>
         <button id="btn-vendeur" class="btn btn-vendeur" onclick="continuerVersVente()">  Enregistrer la participation</button>
     </div>
@@ -102,10 +132,14 @@
     <script>
         const urlParams = new URLSearchParams(window.location.search);
         const codeQr = urlParams.get('code');
+        // Si l'URL contient 'source=vendeur', c'est que le vendeur a scanné
         const isFromVendeur = urlParams.get('source') === 'vendeur';
         
-        if (codeQr) document.getElementById('code-billet').innerText = codeQr;
+        if (codeQr) {
+            document.getElementById('code-billet').innerText = codeQr;
+        }
 
+        // On vérifie l'état du billet sur le serveur
         fetch(`/api/tickets/${codeQr}`)
             .then(res => res.json().then(data => ({ status: res.status, body: data })))
             .then(res => {
@@ -116,21 +150,24 @@
                 const slogan = document.getElementById('slogan');
 
                 if (res.status === 200) {
+                    // Le billet est DISPONIBLE
                     if (isFromVendeur) {
+                        // Si c'est le vendeur, on affiche le bouton pour qu'il enregistre
                         btnVendeur.style.display = 'flex';
-                        btnPhoto.style.display = 'none'; // Le vendeur ne prend pas de photo
                     } else {
+                        // Si c'est l'acheteur, on lui dit d'attendre le vendeur
                         msgAttente.style.display = 'block';
                     }
                 } else if (res.status === 400 && res.body.detail.includes("déjà été vendu")) {
+                    // Le billet est déjà VENDU. On affiche les infos et le bouton photo !
                     msgVendu.style.display = 'block';
                     msgVendu.style.background = '#10b981'; // Vert
                     msgVendu.innerText = "  Billet Valide. Enregistré !";
                     
-                    // On affiche le bouton photo et le slogan !
-                    btnPhoto.style.display = 'flex';
-                    slogan.style.display = 'block';
+                    btnPhoto.style.display = 'flex'; // On montre le bouton photo
+                    slogan.style.display = 'block'; // On montre le slogan
 
+                    // On récupère les infos (Nom, Paroisse)
                     fetch(`/api/protocole/tickets/${codeQr}`)
                         .then(r => r.json())
                         .then(data => {
@@ -141,13 +178,14 @@
                             }
                         }).catch(() => {});
                 } else {
+                    // Autre erreur (déjà entré, etc.)
                     msgVendu.style.display = 'block';
                     msgVendu.innerText = "  " + res.body.detail;
                 }
             })
             .catch(err => console.log("Erreur de vérification", err));
 
-        // GESTION DE LA PHOTO
+        // --- GESTION DE LA PHOTO ---
         document.getElementById('input-photo').addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (file) {
@@ -165,19 +203,19 @@
             }
         });
 
-        // TÉLÉCHARGER L'IMAGE (Capture d'écran du ticket)
+        // --- TÉLÉCHARGER L'IMAGE SOUVENIR ---
         function telechargerSouvenir() {
             const zone = document.getElementById('capture-zone');
             const btnPhoto = document.getElementById('btn-photo');
             const btnDownload = document.getElementById('btn-download');
             const btnVendeur = document.getElementById('btn-vendeur');
 
-            // On cache les boutons le temps de la capture
+            // On cache temporairement les boutons pour qu'ils n'apparaissent pas sur l'image
             btnPhoto.style.display = 'none';
             btnDownload.style.display = 'none';
             btnVendeur.style.display = 'none';
 
-            // On utilise html2canvas pour transformer le HTML en image
+            // On transforme la zone en image
             html2canvas(zone, { backgroundColor: '#0f172a', scale: 2 }).then(canvas => {
                 const link = document.createElement('a');
                 link.download = `MonBillet_JMAF_${codeQr}.png`;
