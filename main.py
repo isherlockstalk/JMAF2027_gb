@@ -3,11 +3,20 @@ from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 from database import get_db_connection
+from fastapi.middleware.cors import CORSMiddleware
 import csv
 import io
 
 app = FastAPI(title="Gestion Billets - Jmaf 2027", version="1.0")
 templates = Jinja2Templates(directory="templates")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # À restreindre plus tard si besoin
+    allow_credentials=False,  # Doit être False si allow_origins=["*"]
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # ==========================================
 # 1. MODELES DE DONNÉES (Validation Pydantic)
