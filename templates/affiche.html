@@ -44,13 +44,14 @@
         h2 { font-size: 11px; font-weight: 400; margin-top: 5px; margin-bottom: 15px; color: #cbd5e1; text-transform: uppercase; letter-spacing: 1px; }
         .divider { width: 40px; height: 3px; background: #f1c40f; margin: 0 auto 15px auto; border-radius: 2px; }
         
-        /* --- GRAND CADRE DE LA PHOTO --- */
+        /* --- GRAND CADRE DE LA PHOTO RECTANGULAIRE --- */
         .photo-container {
-            width: 180px; /* Agrandi */
-            height: 180px;
-            margin: 0 auto 15px auto;
-            border-radius: 50%;
-            border: 5px solid #f1c40f; /* Bordure dorée plus épaisse */
+            width: 100%;           
+            max-width: 280px;      
+            height: 320px;         
+            margin: 0 auto 20px auto;
+            border-radius: 15px;   
+            border: 4px solid #f1c40f; 
             background: #1e293b;
             display: flex;
             justify-content: center;
@@ -63,16 +64,16 @@
         #photo-souvenir {
             width: 100%;
             height: 100%;
-            object-fit: cover;
+            object-fit: cover;     
             display: none;
         }
 
         #photo-placeholder {
-            font-size: 50px;
+            font-size: 60px;       
             color: #475569;
         }
 
-        /* --- INFORMATIONS RÉDUITES --- */
+        /* --- INFORMATIONS --- */
         .infos { 
             background: rgba(0, 0, 0, 0.4); 
             padding: 12px 15px; 
@@ -83,7 +84,7 @@
         }
         .infos p { 
             margin: 5px 0; 
-            font-size: 11px; /* Police plus petite */
+            font-size: 11px; 
             display: flex; 
             align-items: center; 
             color: #cbd5e1;
@@ -138,7 +139,7 @@
                     <p style="margin: 0; font-size: 13px; color: #cbd5e1;">  Paroisse <span id="paroisse-acheteur" style="color: white; font-weight: bold;"></span></p>
                 </div>
 
-                <!-- INFORMATIONS RÉDUITES -->
+                <!-- INFORMATIONS -->
                 <div class="infos">
                     <p>  <span class="label">Date</span> <span class="value">Dimanche 17 Janvier 2027</span></p>
                     <p>  <span class="label">Heure</span> <span class="value">Arrivée à 06h00</span></p>
