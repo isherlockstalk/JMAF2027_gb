@@ -3,23 +3,14 @@ from fastapi.responses import HTMLResponse, StreamingResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 from database import get_db_connection
-from fastapi.middleware.cors import CORSMiddleware
 import csv
 import io
 
-app = FastAPI(title="Gestion Billets - Jmaf 2027", version="1.0")
+app = FastAPI(title="JMAF 2027 - Gestion Billets ", version="1.0")
 templates = Jinja2Templates(directory="templates")
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # À restreindre plus tard si besoin
-    allow_credentials=False,  # Doit être False si allow_origins=["*"]
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 # ==========================================
-# 1. MODELES DE DONNÉES (Validation Pydantic)
+# 1. MODELES DE DONNÉES
 # ==========================================
 class LoginVendeur(BaseModel):
     code_vendeur: str
@@ -33,7 +24,7 @@ class EnregistrementAcheteur(BaseModel):
 
 
 # ==========================================
-# 2. ROUTES POUR LES PAGES WEB (Frontend)
+# 2. ROUTES PAGES WEB (Frontend)
 # ==========================================
 @app.get("/", response_class=HTMLResponse)
 def page_login(request: Request):
@@ -57,15 +48,16 @@ def page_affiche(request: Request):
 
 
 # ==========================================
-# 3. API VENDEUR (Vente de billets)
+# 3. API VENDEUR
 # ==========================================
 @app.post("/api/auth/seller-login")
 def login_vendeur(data: LoginVendeur):
     conn = get_db_connection()
     try:
         with conn.cursor() as cur:
+            # On récupère aussi le groupe (Paroisse ou Commission)
             cur.execute(
-                "SELECT id, nom_complet, code_vendeur FROM sellers WHERE code_vendeur = %s AND pin_code = %s AND est_actif = TRUE", 
+                "SELECT id, nom_complet, code_vendeur, groupe FROM sellers WHERE code_vendeur = %s AND pin_code = %s AND est_actif = TRUE", 
                 (data.code_vendeur, data.pin_code)
             )
             vendeur = cur.fetchone()
@@ -132,7 +124,7 @@ def vendre_billet(code_qr: str, data: EnregistrementAcheteur):
 
 
 # ==========================================
-# 4. API PROTOCOLE (Contrôle d'entrée)
+# 4. API PROTOCOLE
 # ==========================================
 @app.get("/api/protocole/tickets/{code_qr}")
 def controler_billet(code_qr: str):
@@ -225,11 +217,12 @@ def stats_vendeurs():
     conn = get_db_connection()
     try:
         with conn.cursor() as cur:
+            # On groupe par le nom du groupe (Paroisse/Commission)
             cur.execute("""
-                SELECT s.code_vendeur, s.nom_complet, COUNT(t.id) as ventes 
+                SELECT s.groupe, s.code_vendeur, s.nom_complet, COUNT(t.id) as ventes 
                 FROM sellers s 
                 LEFT JOIN tickets t ON s.id = t.seller_id AND t.statut IN ('VENDU', 'ENTRE')
-                GROUP BY s.id, s.code_vendeur, s.nom_complet
+                GROUP BY s.id, s.groupe, s.code_vendeur, s.nom_complet
                 ORDER BY ventes DESC
             """)
             return cur.fetchall()
@@ -243,7 +236,7 @@ def export_csv():
         with conn.cursor() as cur:
             cur.execute("""
                 SELECT b.nom_complet, b.paroisse, b.table_numero, 
-                       s.code_vendeur, b.entree_validee, b.date_entree, t.code_qr_unique
+                       s.groupe, s.nom_complet as nom_vendeur, b.entree_validee, b.date_entree, t.code_qr_unique
                 FROM buyers b
                 JOIN tickets t ON b.ticket_id = t.id
                 LEFT JOIN sellers s ON t.seller_id = s.id
@@ -254,7 +247,7 @@ def export_csv():
             output = io.StringIO()
             writer = csv.writer(output, delimiter=';')
             
-            writer.writerow(['Nom Complet', 'Paroisse', 'Table', 'Vendeur', 'Billet', 'Est Entré', 'Heure Entrée'])
+            writer.writerow(['Nom Acheteur', 'Paroisse Acheteur', 'Table', 'Groupe Vendeur', 'Nom Vendeur', 'Billet', 'Est Entré', 'Heure Entrée'])
             
             for a in acheteurs:
                 est_entre = "Oui" if a['entree_validee'] else "Non"
@@ -263,7 +256,8 @@ def export_csv():
                     a['nom_complet'], 
                     a['paroisse'], 
                     a['table_numero'] or "-", 
-                    a['code_vendeur'] or "-",
+                    a['groupe'] or "-",
+                    a['nom_vendeur'] or "-",
                     a['code_qr_unique'],
                     est_entre,
                     heure
@@ -274,7 +268,7 @@ def export_csv():
             return StreamingResponse(
                 iter([output.getvalue()]), 
                 media_type="text/csv", 
-                headers={"Content-Disposition": "attachment; filename=participants.csv"}
+                headers={"Content-Disposition": "attachment; filename=participants_jmaf.csv"}
             )
     finally:
         conn.close()

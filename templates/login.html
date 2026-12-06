@@ -3,20 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Connexion - Vendeur</title>
+    <title>Connexion - JMAF 2027</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #eef2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .card { background: white; padding: 30px 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 90%; max-width: 400px; text-align: center; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1e3c72; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); width: 90%; max-width: 400px; text-align: center; }
         h2 { color: #333; margin-bottom: 20px; }
         input { width: 100%; padding: 14px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
-        button { width: 100%; padding: 15px; background: #007bff; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 15px; }
-        button:active { background: #0056b3; }
+        button { width: 100%; padding: 15px; background: #f1c40f; color: #1e3c72; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 15px; }
+        button:active { background: #d4ac0d; }
         .erreur { color: red; font-size: 14px; margin-top: 10px; display: none; }
     </style>
 </head>
 <body>
     <div class="card">
-        <h2>  Espace Vendeur</h2>
+        <h2>  Espace Vendeur JMAF</h2>
         <input type="text" id="code" placeholder="Code Vendeur (ex: V09)" autocapitalize="characters">
         <input type="password" id="pin" placeholder="Code PIN" inputmode="numeric">
         <button onclick="login()">Se connecter</button>
@@ -44,10 +44,11 @@
                 
                 if (res.ok) {
                     const data = await res.json();
-                    // On sauvegarde l'ID et le nom du vendeur dans le téléphone
+                    // On sauvegarde TOUT dans le téléphone (ID, Nom, Groupe)
                     localStorage.setItem('vendeur_id', data.vendeur.id);
                     localStorage.setItem('vendeur_nom', data.vendeur.nom_complet);
-                    // Redirection vers l'interface de scan
+                    localStorage.setItem('vendeur_groupe', data.vendeur.groupe); 
+                    
                     window.location.href = '/vendeur';
                 } else {
                     errMsg.innerText = "Code ou PIN incorrect.";
