@@ -12,7 +12,10 @@
         .header-info h3 { margin: 5px 0 0 0; font-size: 16px; color: #1e3c72; }
         .logout { color: #dc3545; text-decoration: none; font-weight: bold; font-size: 14px; }
         
-        #reader { width: 100%; border-radius: 12px; overflow: hidden; background: black; margin-bottom: 15px; }
+        #reader { width: 100%; border-radius: 12px; overflow: hidden; background: black; margin-bottom: 15px; display: none; }
+        
+        /* Le gros bouton pour démarrer la caméra sur mobile */
+        #btn-start-camera { background: #28a745; color: white; border: none; padding: 20px; font-size: 20px; border-radius: 10px; width: 100%; margin-bottom: 15px; display: block; cursor: pointer; font-weight: bold; }
         
         .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: none; }
         .card h3 { margin-top: 0; color: #333; font-size: 18px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
@@ -25,16 +28,22 @@
     </style>
 </head>
 <body>
+    <!-- En-tête avec le nom du vendeur et son groupe (Paroisse/Commission) -->
     <div class="header">
         <div class="header-info">
-            <h4 id="nom-groupe">Groupe</h4>
+            <h4 id="nom-groupe">Chargement...</h4>
             <h3>  <span id="nom-vendeur">Vendeur</span></h3>
         </div>
         <a href="/" class="logout" onclick="localStorage.clear()">Déconnexion</a>
     </div>
 
+    <!-- Le bouton pour lancer la caméra (obligatoire sur mobile) -->
+    <button id="btn-start-camera" onclick="demarrerCamera()">  Ouvrir la caméra</button>
+
+    <!-- La zone de la caméra -->
     <div id="reader"></div>
     
+    <!-- Le formulaire de vente (caché au début) -->
     <div class="card" id="formulaire">
         <h3>Billet scanné : <span id="code-billet"></span></h3>
         <input type="text" id="nom" placeholder="Nom complet de l'invité">
@@ -44,51 +53,75 @@
     </div>
 
     <script>
+        // --- 1. VÉRIFICATION VENDEUR ---
         const vendeurId = localStorage.getItem('vendeur_id');
         const vendeurNom = localStorage.getItem('vendeur_nom');
-        const vendeurGroupe = localStorage.getItem('vendeur_groupe'); // NOUVEAU
+        const vendeurGroupe = localStorage.getItem('vendeur_groupe');
 
         if (!vendeurId) window.location.href = '/';
         
         document.getElementById('nom-vendeur').innerText = vendeurNom;
-        document.getElementById('nom-groupe').innerText = vendeurGroupe; // On affiche le groupe
+        document.getElementById('nom-groupe').innerText = vendeurGroupe;
 
+        // --- 2. GESTION DE LA CAMÉRA ---
+        let html5QrCode = null;
         let codeQrScanne = "";
-        const html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 });
 
-        function onScanSuccess(decodedText) {
-            html5QrcodeScanner.pause(true);
-            codeQrScanne = decodedText;
-            
-            fetch(`/api/tickets/${decodedText}`)
-                .then(res => res.json().then(data => ({ status: res.status, body: data })))
-                .then(res => {
-                    if (res.status === 200) {
-                        document.getElementById('code-billet').innerText = decodedText;
-                        document.getElementById('formulaire').style.display = 'block';
-                    } else {
-                        alert(res.body.detail); 
-                        html5QrcodeScanner.resume();
-                    }
-                }).catch(() => {
-                    alert("Erreur réseau.");
-                    html5QrcodeScanner.resume();
-                });
+        async function demarrerCamera() {
+            document.getElementById('btn-start-camera').style.display = 'none';
+            document.getElementById('reader').style.display = 'block';
+
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode("reader");
+            }
+
+            try {
+                await html5QrCode.start(
+                    { facingMode: "environment" }, 
+                    { fps: 15, qrbox: { width: 250, height: 250 } },
+                    onScanSuccess
+                );
+            } catch (err) {
+                alert("Erreur caméra : " + err);
+                document.getElementById('btn-start-camera').style.display = 'block';
+                document.getElementById('reader').style.display = 'none';
+            }
         }
 
-        // Gestion de l'arrivée depuis l'affiche
+        // --- 3. TRAITEMENT DU SCAN ---
+        async function onScanSuccess(decodedText) {
+            // On arrête la caméra
+            await html5QrCode.stop();
+            document.getElementById('reader').style.display = 'none';
+
+            // On extrait le code depuis l'URL
+            let codeExtrait = decodedText;
+            if (decodedText.includes("code=")) {
+                // Si c'est une URL, on coupe après code=
+                const urlParams = new URLSearchParams(decodedText.split('?')[1]);
+                codeExtrait = urlParams.get('code');
+            }
+            
+            codeQrScanne = codeExtrait;
+
+            // On redirige vers l'affiche avec le mode "vendeur"
+            window.location.href = `/affiche?code=${codeExtrait}&source=vendeur`;
+        }
+
+        // --- 4. ARRIVÉE DEPUIS L'AFFICHE ---
+        // Si le vendeur a cliqué sur le bouton de l'affiche, on récupère le code
         const urlParams = new URLSearchParams(window.location.search);
         const codeDepuisUrl = urlParams.get('code');
 
         if (codeDepuisUrl) {
-            document.getElementById('reader').style.display = 'none';
+            // On cache la caméra et on montre le formulaire
+            document.getElementById('btn-start-camera').style.display = 'none';
             codeQrScanne = codeDepuisUrl;
             document.getElementById('code-billet').innerText = codeDepuisUrl;
             document.getElementById('formulaire').style.display = 'block';
-        } else {
-            html5QrcodeScanner.render(onScanSuccess);
         }
 
+        // --- 5. ENREGISTREMENT DE LA VENTE ---
         async function enregistrerVente() {
             const nom = document.getElementById('nom').value.trim();
             const paroisse = document.getElementById('paroisse').value.trim();
@@ -134,4 +167,5 @@
     </script>
 </body>
 </html>
+
 

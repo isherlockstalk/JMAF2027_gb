@@ -5,11 +5,17 @@ from reportlab.lib.units import cm
 import os
 from database import get_db_connection
 
-# Configuration
+# ==========================================
+# CONFIGURATION
+# ==========================================
 NOMBRE_BILLETS = 500
 DOSSIER_SORTIE = "billets_pdf"
-PREFIXE = "JMAF" # Le préfixe des billets (ex: JMAF-0001)
+PREFIXE = "JMAF"
 ACTIVITY_ID = 1 
+
+#  IMPORTANT : Mettez ici le lien exact de votre site Render
+# C'est ce lien qui sera scanné par l'acheteur.
+URL_BASE = "https://gestion-billets-api.onrender.com/affiche?code="
 
 if not os.path.exists(DOSSIER_SORTIE):
     os.makedirs(DOSSIER_SORTIE)
@@ -42,7 +48,7 @@ def generer_pdf():
     c = canvas.Canvas(pdf_path, pagesize=A4)
     width, height = A4
 
-    billets_par_page = 6
+    billets_par_page = 4
     compteur = 1
 
     for page in range((NOMBRE_BILLETS // billets_par_page) + 1):
@@ -52,9 +58,9 @@ def generer_pdf():
 
             code_qr = f"{PREFIXE}-{compteur:04d}"
 
-            # 1. Générer l'image du QR Code
-            qr = qrcode.QRCode(version=1, box_size=10, border=2)
-            qr.add_data(code_qr)
+            # 1. Générer l'image du QR Code avec l'URL COMPLÈTE
+            qr = qrcode.QRCode(version=3, box_size=10, border=2) # Version 3 pour avoir plus de place (URL plus longue)
+            qr.add_data(URL_BASE + code_qr) # On ajoute l'URL
             qr.make(fit=True)
             img = qr.make_image(fill_color="black", back_color="white")
             
@@ -77,13 +83,13 @@ def generer_pdf():
             c.setFont("Helvetica-Bold", 12)
             c.drawString(x + 2*cm, y + (height/2) - 4*cm, f"N° {code_qr}")
             
-            c.setFont("Helvetica", 10)
-            c.drawString(x + 2*cm, y + (height/2) - 5*cm, "Dimanche 17 Janvier 2027 à 06h00")
+            c.setFont("Helvetica", 9)
+            c.drawString(x + 2*cm, y + (height/2) - 5*cm, "Scannez pour voir l'affiche et votre profil")
 
             # 5. Insertion de l'image QR
             c.drawImage(img_path, x + 2*cm, y + 2*cm, width=4*cm, height=4*cm)
 
-            # 6. Lignes d'écriture au stylo
+            # 6. Lignes d'écriture au stylo (pour le vendeur)
             c.setFont("Helvetica", 10)
             c.line(x + 7*cm, y + 4*cm, x + 11*cm, y + 4*cm)
             c.drawString(x + 7*cm, y + 4.2*cm, "Nom:")
@@ -102,4 +108,5 @@ def generer_pdf():
 if __name__ == "__main__":
     inserer_billets_en_bdd()
     generer_pdf()
+
 
