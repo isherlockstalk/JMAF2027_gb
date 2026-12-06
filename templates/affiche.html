@@ -11,7 +11,6 @@
         body { 
             font-family: 'Space Grotesk', sans-serif; 
             background-color: #1a1a1a;
-            /* Motif de points en arrière-plan */
             background-image: radial-gradient(#333 1px, transparent 1px);
             background-size: 20px 20px;
             color: white; 
@@ -25,103 +24,117 @@
         
         .card-container { 
             position: relative; 
-            max-width: 800px; 
+            /* Format "Post Instagram" (4:5) */
+            max-width: 450px; 
             width: 100%; 
         }
         
         /* --- LA CARTE PRINCIPALE --- */
         .card { 
             background: #222222; 
-            border: 3px solid #fbbf24; /* Bordure jaune */
-            border-radius: 25px; 
-            padding: 30px; 
+            border: 3px solid #fbbf24; 
+            border-radius: 20px; 
+            padding: 20px; 
             position: relative; 
             overflow: hidden;
             box-shadow: 0 20px 50px rgba(0,0,0,0.5);
             display: flex;
             flex-direction: column;
-            gap: 20px;
-        }
-
-        /* Sur PC : on met la photo à droite */
-        @media (min-width: 600px) {
-            .card {
-                display: grid;
-                grid-template-columns: 1fr 300px;
-                gap: 30px;
-            }
-            .left-col { grid-column: 1; }
-            .right-col { grid-column: 2; }
         }
 
         /* --- EN-TÊTE --- */
-        .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
-        .logo-area { display: flex; align-items: center; gap: 10px; }
-        .logo-bracket { font-family: 'Space Mono', monospace; color: #fbbf24; font-size: 32px; font-weight: bold; }
-        .logo-text { font-size: 24px; font-weight: 700; letter-spacing: 1px; line-height: 1; }
-        .logo-sub { font-size: 10px; font-family: 'Space Mono', monospace; background: white; color: black; padding: 2px 6px; border-radius: 10px; display: inline-block; margin-top: 5px;}
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .logo-area { display: flex; align-items: center; gap: 8px; }
+        .logo-bracket { font-family: 'Space Mono', monospace; color: #fbbf24; font-size: 24px; font-weight: bold; }
+        .logo-text { font-size: 18px; font-weight: 700; line-height: 1; }
+        .logo-sub { font-size: 9px; font-family: 'Space Mono', monospace; background: white; color: black; padding: 2px 6px; border-radius: 10px; display: inline-block; margin-top: 4px;}
         
-        .year-area { text-align: right; border: 1px solid #fbbf24; padding: 10px 20px; border-radius: 15px; }
-        .year { font-size: 32px; font-weight: 700; color: white; }
-        .year-sub { font-size: 10px; color: #a3a3a3; text-transform: uppercase; letter-spacing: 1px; }
+        .year-area { text-align: right; border: 1px solid #fbbf24; padding: 5px 12px; border-radius: 10px; }
+        .year { font-size: 20px; font-weight: 700; color: white; }
+        .year-sub { font-size: 8px; color: #a3a3a3; text-transform: uppercase; }
 
         /* --- BADGES --- */
-        .badges { display: flex; gap: 10px; margin-bottom: 25px; }
-        .badge-yellow { background: #fbbf24; color: black; font-size: 11px; font-weight: 700; padding: 5px 12px; border-radius: 20px; display: flex; align-items: center; gap: 5px; }
-        .badge-outline { border: 1px solid #555; color: #a3a3a3; font-family: 'Space Mono', monospace; font-size: 11px; padding: 5px 12px; border-radius: 20px; }
+        .badges { display: flex; gap: 8px; margin-bottom: 15px; }
+        .badge-yellow { background: #fbbf24; color: black; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 15px; }
+        .badge-outline { border: 1px solid #555; color: #a3a3a3; font-family: 'Space Mono', monospace; font-size: 10px; padding: 4px 10px; border-radius: 15px; }
 
-        /* --- CITATION / SLOGAN --- */
-        .quote-container { position: relative; padding: 0 20px; margin-bottom: 30px; }
-        .quote-box { border: 1px solid #fbbf24; border-radius: 15px; padding: 20px; font-size: 18px; font-weight: 700; position: relative; z-index: 2; }
-        /* Les fausses accolades décoratives */
-        .quote-deco { position: absolute; font-family: 'Space Mono', monospace; color: #555; font-size: 40px; font-weight: bold; top: 50%; transform: translateY(-50%); }
-        .quote-deco.left { left: -10px; }
-        .quote-deco.right { right: -10px; }
+        /* --- PUNCHLINE MODIFIABLE --- */
+        .quote-container { position: relative; padding: 0 15px; margin-bottom: 15px; }
+        .quote-box { 
+            border: 1px dashed #fbbf24; 
+            border-radius: 12px; 
+            padding: 12px; 
+            font-size: 14px; 
+            font-weight: 700; 
+            background: rgba(0,0,0,0.3);
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+        }
+        .quote-box:focus-within { border-style: solid; box-shadow: 0 0 10px rgba(251, 191, 36, 0.2); }
+        .quote-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: white;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            resize: none;
+        }
+        .quote-input::placeholder { color: #555; font-style: italic; font-weight: 400; }
+        .quote-deco { position: absolute; font-family: 'Space Mono', monospace; color: #555; font-size: 30px; font-weight: bold; top: 50%; transform: translateY(-50%); }
+        .quote-deco.left { left: -5px; }
+        .quote-deco.right { right: -5px; }
 
-        /* --- INFOS PARTICIPANT --- */
-        .user-info { margin-bottom: 20px; }
-        .badge-slogan { background: #fbbf24; color: black; font-size: 12px; font-weight: 700; padding: 6px 15px; border-radius: 20px; display: inline-block; margin-bottom: 10px; }
-        .user-name { font-size: 34px; font-weight: 700; margin: 0; letter-spacing: -0.5px; }
-        .user-parish { font-size: 14px; color: #a3a3a3; margin-top: 5px; font-family: 'Space Mono', monospace; }
-
-        /* --- FOOTER INFOS --- */
-        .footer-info { display: flex; gap: 20px; margin-top: 20px; border-top: 1px solid #333; padding-top: 20px; }
-        .info-item { display: flex; align-items: center; gap: 10px; }
-        .info-icon { border: 1px solid #555; border-radius: 8px; width: 35px; height: 35px; display: flex; justify-content: center; align-items: center; font-size: 16px; }
-        .info-text { font-size: 12px; font-weight: 700; }
-        .info-sub { font-size: 10px; color: #a3a3a3; font-family: 'Space Mono', monospace; margin-top: 2px;}
-
-        /* --- PHOTO --- */
-        .photo-area { display: flex; flex-direction: column; justify-content: center; height: 100%; }
+        /* --- PHOTO CARRÉE --- */
+        .photo-area { display: flex; flex-direction: column; align-items: center; margin-bottom: 15px; }
+        
         .photo-frame { 
-            width: 100%; 
-            height: 350px; 
-            border-radius: 20px; 
+            width: 200px; 
+            height: 200px; /* CARRÉ PARFAIT */
+            border-radius: 12px; 
             border: 3px solid #fbbf24; 
             background: #000; 
             position: relative; 
             overflow: hidden;
-            box-shadow: 10px 10px 0px rgba(251, 191, 36, 0.2); /* Effet d'ombre jaune */
+            box-shadow: 8px 8px 0px rgba(251, 191, 36, 0.2); 
         }
-        #photo-souvenir { width: 100%; height: 100%; object-fit: cover; display: none; filter: grayscale(100%) contrast(1.2); }
-        #photo-placeholder { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 60px; color: #333; }
-        
-        .photo-tag { position: absolute; bottom: 15px; right: 15px; background: white; color: black; font-size: 11px; font-weight: 700; font-family: 'Space Mono', monospace; padding: 5px 10px; border-radius: 10px; display: flex; align-items: center; gap: 5px; }
+        #photo-souvenir { width: 100%; height: 100%; object-fit: cover; display: none; }
+        #photo-placeholder { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 50px; color: #333; }
+        .photo-tag { position: absolute; bottom: 10px; right: 10px; background: white; color: black; font-size: 9px; font-weight: 700; font-family: 'Space Mono', monospace; padding: 3px 8px; border-radius: 8px; }
         .photo-tag span { color: #ef4444; }
 
+        /* --- INFOS PARTICIPANT --- */
+        .user-info { text-align: center; margin-bottom: 15px; }
+        .badge-slogan { background: #fbbf24; color: black; font-size: 10px; font-weight: 700; padding: 4px 12px; border-radius: 15px; display: inline-block; margin-bottom: 8px; }
+        .user-name { font-size: 26px; font-weight: 700; margin: 0; }
+        .user-parish { font-size: 12px; color: #a3a3a3; margin-top: 2px; font-family: 'Space Mono', monospace; }
+
+        /* --- FOOTER INFOS --- */
+        .footer-info { display: flex; justify-content: center; gap: 20px; border-top: 1px solid #333; padding-top: 15px; }
+        .info-item { display: flex; align-items: center; gap: 8px; }
+        .info-icon { border: 1px solid #555; border-radius: 6px; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; font-size: 14px; }
+        .info-text { font-size: 10px; font-weight: 700; }
+        .info-sub { font-size: 9px; color: #a3a3a3; font-family: 'Space Mono', monospace; margin-top: 1px;}
+
         /* --- BOUTONS --- */
-        .btn { width: 100%; padding: 15px; border-radius: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; text-transform: uppercase; transition: 0.3s; border: none; cursor: pointer; margin-top: 15px; display: flex; justify-content: center; align-items: center; gap: 10px; }
-        .btn-vendeur { background: #fbbf24; color: #000; display: none; border: 3px solid #fbbf24; }
+        .btn { width: 100%; padding: 12px; border-radius: 10px; font-size: 13px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; text-transform: uppercase; transition: 0.3s; border: none; cursor: pointer; margin-top: 10px; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .btn-vendeur { background: #fbbf24; color: #000; display: none; border: 2px solid #fbbf24; }
         .btn-photo { background: transparent; color: #fbbf24; border: 2px solid #fbbf24; display: none; }
         .btn-download { background: #10b981; color: white; display: none; }
         
-        .message-vendu { background: #10b981; color: white; padding: 10px; border-radius: 8px; font-weight: 700; text-align: center; font-size: 12px; margin-bottom: 15px; display: none; }
-        .message-attente { background: #f59e0b; color: black; padding: 10px; border-radius: 8px; font-weight: 700; text-align: center; font-size: 12px; margin-bottom: 15px; display: none; }
+        .message-vendu { background: #10b981; color: white; padding: 8px; border-radius: 6px; font-weight: 700; text-align: center; font-size: 11px; margin-top: 10px; display: none; }
+        .message-attente { background: #f59e0b; color: black; padding: 8px; border-radius: 6px; font-weight: 700; text-align: center; font-size: 11px; margin-top: 10px; display: none; }
         #input-photo { display: none; }
         
-        /* Elément déco zigzag */
         .zigzag { display: flex; gap: 2px; justify-content: center; margin: 10px 0; }
-        .zigzag div { width: 10px; height: 10px; background: #fbbf24; transform: rotate(45deg); }
+        .zigzag div { width: 8px; height: 8px; background: #fbbf24; transform: rotate(45deg); }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
@@ -129,81 +142,76 @@
     <div class="card-container" id="capture-zone">
         <div class="card">
             
-            <!-- COLONNE GAUCHE -->
-            <div class="left-col">
-                <!-- Header -->
-                <div class="header">
-                    <div class="logo-area">
-                        <span class="logo-bracket">{</span>
-                        <div>
-                            <div class="logo-text">JMAF 2027</div>
-                            <div class="logo-sub">BIRAVA</div>
-                        </div>
-                        <span class="logo-bracket">}</span>
+            <!-- Header -->
+            <div class="header">
+                <div class="logo-area">
+                    <span class="logo-bracket">{</span>
+                    <div>
+                        <div class="logo-text">JMAF 2027</div>
+                        <div class="logo-sub">BIRAVA</div>
                     </div>
-                    <div class="year-area">
-                        <div class="year">2027</div>
-                        <div class="year-sub">ÉDITION BIRAVA</div>
-                    </div>
+                    <span class="logo-bracket">}</span>
                 </div>
-
-                <!-- Badges -->
-                <div class="badges">
-                    <div class="badge-yellow">✦ PARTICIPANT</div>
-                    <div class="badge-outline">&lt;enregistré /&gt;</div>
-                </div>
-
-                <!-- Citation -->
-                <div class="quote-container">
-                    <div class="quote-deco left">(</div>
-                    <div class="quote-box">
-                        "Marcher avec Marie, un pas vers la fraternité  "
-                    </div>
-                    <div class="quote-deco right">)</div>
-                </div>
-
-                <!-- Infos Utilisateur -->
-                <div class="user-info">
-                    <div class="badge-slogan">JE SERAI À LA JMAF</div>
-                    <h2 class="user-name" id="nom-acheteur">Votre Nom</h2>
-                    <div class="user-parish" id="paroisse-acheteur">Paroisse</div>
-                </div>
-
-                <!-- Footer Infos -->
-                <div class="footer-info">
-                    <div class="info-item">
-                        <div class="info-icon"> </div>
-                        <div>
-                            <div class="info-text">17 Janvier 2027</div>
-                            <div class="info-sub">06:00</div>
-                        </div>
-                    </div>
-                    <div class="info-item">
-                        <div class="info-icon"> </div>
-                        <div>
-                            <div class="info-text">BIRAVA</div>
-                            <div class="info-sub">Billet: <span id="code-billet"></span></div>
-                        </div>
-                    </div>
+                <div class="year-area">
+                    <div class="year">2027</div>
+                    <div class="year-sub">BIRAVA</div>
                 </div>
             </div>
 
-            <!-- COLONNE DROITE (PHOTO) -->
-            <div class="right-col photo-area">
+            <!-- Badges -->
+            <div class="badges">
+                <div class="badge-yellow">✦ PARTICIPANT</div>
+                <div class="badge-outline">&lt;enregistré /&gt;</div>
+            </div>
+
+            <!-- PHOTO CARRÉE -->
+            <div class="photo-area">
                 <div class="photo-frame">
                     <img id="photo-souvenir" alt="Ma photo">
                     <span id="photo-placeholder"> </span>
                     <div class="photo-tag"><span>*</span> JMAF '27</div>
                 </div>
-                
                 <div class="zigzag">
                     <div></div><div></div><div></div>
                 </div>
-
-                <!-- Messages -->
-                <div id="msg-vendu" class="message-vendu"></div>
-                <div id="msg-attente" class="message-attente">  En attente d'enregistrement...</div>
             </div>
+
+            <!-- Infos Utilisateur -->
+            <div class="user-info">
+                <div class="badge-slogan">JE SERAI À LA JMAF</div>
+                <h2 class="user-name" id="nom-acheteur">Votre Nom</h2>
+                <div class="user-parish" id="paroisse-acheteur">Paroisse</div>
+            </div>
+
+            <!-- Punchline Modifiable -->
+            <div class="quote-container">
+                <div class="quote-deco left">(</div>
+                <div class="quote-box">
+                    <textarea id="punchline-input" class="quote-input" rows="2" maxlength="80" placeholder="Écrivez un verset, une phrase...">Marcher avec Marie, un pas vers la fraternité  </textarea>
+                </div>
+                <div class="quote-deco right">)</div>
+            </div>
+
+            <!-- Footer Infos -->
+            <div class="footer-info">
+                <div class="info-item">
+                    <div class="info-icon"> </div>
+                    <div>
+                        <div class="info-text">17 Janvier 2027</div>
+                        <div class="info-sub">06:00</div>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon"> </div>
+                    <div>
+                        <div class="info-text">BIRAVA</div>
+                        <div class="info-sub">Billet: <span id="code-billet"></span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="msg-vendu" class="message-vendu"></div>
+            <div id="msg-attente" class="message-attente">  En attente d'enregistrement...</div>
         </div>
         
         <!-- Boutons d'action -->
@@ -284,319 +292,14 @@
             const btnVendeur = document.getElementById('btn-vendeur');
             const msgAttente = document.getElementById('msg-attente');
 
-            btnPhoto.style.display = 'none';
-            btnDownload.style.display = 'none';
-            btnVendeur.style.display = 'none';
-            msgAttente.style.display = 'none';
-
-            html2canvas(zone, { backgroundColor: '#1a1a1a', scale: 2 }).then(canvas => {
-                const link = document.createElement('a');
-                link.download = `MaCarte_JMAF_${codeQr}.png`;
-                link.href = canvas.toDataURL("image/png");
-                link.click();
-                
-                btnDownload.style.display = 'flex';
-            });
-        }
-
-        function continuerVersVente() {
-            window.location.href = `/vendeur?code=${codeQr}`;
-        }
-    </script>
-</body>
-</html>
-
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>JMAF 2027 - Ma Carte</title>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-    <style>
-        /* --- RESET & FOND --- */
-        * { box-sizing: border-box; }
-        body { 
-            font-family: 'Space Grotesk', sans-serif; 
-            background-color: #1a1a1a;
-            /* Motif de points en arrière-plan */
-            background-image: radial-gradient(#333 1px, transparent 1px);
-            background-size: 20px 20px;
-            color: white; 
-            margin: 0; 
-            padding: 15px; 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            min-height: 100vh; 
-        }
-        
-        .card-container { 
-            position: relative; 
-            max-width: 800px; 
-            width: 100%; 
-        }
-        
-        /* --- LA CARTE PRINCIPALE --- */
-        .card { 
-            background: #222222; 
-            border: 3px solid #fbbf24; /* Bordure jaune */
-            border-radius: 25px; 
-            padding: 30px; 
-            position: relative; 
-            overflow: hidden;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        /* Sur PC : on met la photo à droite */
-        @media (min-width: 600px) {
-            .card {
-                display: grid;
-                grid-template-columns: 1fr 300px;
-                gap: 30px;
-            }
-            .left-col { grid-column: 1; }
-            .right-col { grid-column: 2; }
-        }
-
-        /* --- EN-TÊTE --- */
-        .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
-        .logo-area { display: flex; align-items: center; gap: 10px; }
-        .logo-bracket { font-family: 'Space Mono', monospace; color: #fbbf24; font-size: 32px; font-weight: bold; }
-        .logo-text { font-size: 24px; font-weight: 700; letter-spacing: 1px; line-height: 1; }
-        .logo-sub { font-size: 10px; font-family: 'Space Mono', monospace; background: white; color: black; padding: 2px 6px; border-radius: 10px; display: inline-block; margin-top: 5px;}
-        
-        .year-area { text-align: right; border: 1px solid #fbbf24; padding: 10px 20px; border-radius: 15px; }
-        .year { font-size: 32px; font-weight: 700; color: white; }
-        .year-sub { font-size: 10px; color: #a3a3a3; text-transform: uppercase; letter-spacing: 1px; }
-
-        /* --- BADGES --- */
-        .badges { display: flex; gap: 10px; margin-bottom: 25px; }
-        .badge-yellow { background: #fbbf24; color: black; font-size: 11px; font-weight: 700; padding: 5px 12px; border-radius: 20px; display: flex; align-items: center; gap: 5px; }
-        .badge-outline { border: 1px solid #555; color: #a3a3a3; font-family: 'Space Mono', monospace; font-size: 11px; padding: 5px 12px; border-radius: 20px; }
-
-        /* --- CITATION / SLOGAN --- */
-        .quote-container { position: relative; padding: 0 20px; margin-bottom: 30px; }
-        .quote-box { border: 1px solid #fbbf24; border-radius: 15px; padding: 20px; font-size: 18px; font-weight: 700; position: relative; z-index: 2; }
-        /* Les fausses accolades décoratives */
-        .quote-deco { position: absolute; font-family: 'Space Mono', monospace; color: #555; font-size: 40px; font-weight: bold; top: 50%; transform: translateY(-50%); }
-        .quote-deco.left { left: -10px; }
-        .quote-deco.right { right: -10px; }
-
-        /* --- INFOS PARTICIPANT --- */
-        .user-info { margin-bottom: 20px; }
-        .badge-slogan { background: #fbbf24; color: black; font-size: 12px; font-weight: 700; padding: 6px 15px; border-radius: 20px; display: inline-block; margin-bottom: 10px; }
-        .user-name { font-size: 34px; font-weight: 700; margin: 0; letter-spacing: -0.5px; }
-        .user-parish { font-size: 14px; color: #a3a3a3; margin-top: 5px; font-family: 'Space Mono', monospace; }
-
-        /* --- FOOTER INFOS --- */
-        .footer-info { display: flex; gap: 20px; margin-top: 20px; border-top: 1px solid #333; padding-top: 20px; }
-        .info-item { display: flex; align-items: center; gap: 10px; }
-        .info-icon { border: 1px solid #555; border-radius: 8px; width: 35px; height: 35px; display: flex; justify-content: center; align-items: center; font-size: 16px; }
-        .info-text { font-size: 12px; font-weight: 700; }
-        .info-sub { font-size: 10px; color: #a3a3a3; font-family: 'Space Mono', monospace; margin-top: 2px;}
-
-        /* --- PHOTO --- */
-        .photo-area { display: flex; flex-direction: column; justify-content: center; height: 100%; }
-        .photo-frame { 
-            width: 100%; 
-            height: 350px; 
-            border-radius: 20px; 
-            border: 3px solid #fbbf24; 
-            background: #000; 
-            position: relative; 
-            overflow: hidden;
-            box-shadow: 10px 10px 0px rgba(251, 191, 36, 0.2); /* Effet d'ombre jaune */
-        }
-        #photo-souvenir { width: 100%; height: 100%; object-fit: cover; display: none; filter: grayscale(100%) contrast(1.2); }
-        #photo-placeholder { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 60px; color: #333; }
-        
-        .photo-tag { position: absolute; bottom: 15px; right: 15px; background: white; color: black; font-size: 11px; font-weight: 700; font-family: 'Space Mono', monospace; padding: 5px 10px; border-radius: 10px; display: flex; align-items: center; gap: 5px; }
-        .photo-tag span { color: #ef4444; }
-
-        /* --- BOUTONS --- */
-        .btn { width: 100%; padding: 15px; border-radius: 12px; font-size: 14px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; text-transform: uppercase; transition: 0.3s; border: none; cursor: pointer; margin-top: 15px; display: flex; justify-content: center; align-items: center; gap: 10px; }
-        .btn-vendeur { background: #fbbf24; color: #000; display: none; border: 3px solid #fbbf24; }
-        .btn-photo { background: transparent; color: #fbbf24; border: 2px solid #fbbf24; display: none; }
-        .btn-download { background: #10b981; color: white; display: none; }
-        
-        .message-vendu { background: #10b981; color: white; padding: 10px; border-radius: 8px; font-weight: 700; text-align: center; font-size: 12px; margin-bottom: 15px; display: none; }
-        .message-attente { background: #f59e0b; color: black; padding: 10px; border-radius: 8px; font-weight: 700; text-align: center; font-size: 12px; margin-bottom: 15px; display: none; }
-        #input-photo { display: none; }
-        
-        /* Elément déco zigzag */
-        .zigzag { display: flex; gap: 2px; justify-content: center; margin: 10px 0; }
-        .zigzag div { width: 10px; height: 10px; background: #fbbf24; transform: rotate(45deg); }
-    </style>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-</head>
-<body>
-    <div class="card-container" id="capture-zone">
-        <div class="card">
-            
-            <!-- COLONNE GAUCHE -->
-            <div class="left-col">
-                <!-- Header -->
-                <div class="header">
-                    <div class="logo-area">
-                        <span class="logo-bracket">{</span>
-                        <div>
-                            <div class="logo-text">JMAF 2027</div>
-                            <div class="logo-sub">BIRAVA</div>
-                        </div>
-                        <span class="logo-bracket">}</span>
-                    </div>
-                    <div class="year-area">
-                        <div class="year">2027</div>
-                        <div class="year-sub">ÉDITION BIRAVA</div>
-                    </div>
-                </div>
-
-                <!-- Badges -->
-                <div class="badges">
-                    <div class="badge-yellow">✦ PARTICIPANT</div>
-                    <div class="badge-outline">&lt;enregistré /&gt;</div>
-                </div>
-
-                <!-- Citation -->
-                <div class="quote-container">
-                    <div class="quote-deco left">(</div>
-                    <div class="quote-box">
-                        "Marcher avec Marie, un pas vers la fraternité  "
-                    </div>
-                    <div class="quote-deco right">)</div>
-                </div>
-
-                <!-- Infos Utilisateur -->
-                <div class="user-info">
-                    <div class="badge-slogan">JE SERAI À LA JMAF</div>
-                    <h2 class="user-name" id="nom-acheteur">Votre Nom</h2>
-                    <div class="user-parish" id="paroisse-acheteur">Paroisse</div>
-                </div>
-
-                <!-- Footer Infos -->
-                <div class="footer-info">
-                    <div class="info-item">
-                        <div class="info-icon"> </div>
-                        <div>
-                            <div class="info-text">17 Janvier 2027</div>
-                            <div class="info-sub">06:00</div>
-                        </div>
-                    </div>
-                    <div class="info-item">
-                        <div class="info-icon"> </div>
-                        <div>
-                            <div class="info-text">BIRAVA</div>
-                            <div class="info-sub">Billet: <span id="code-billet"></span></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- COLONNE DROITE (PHOTO) -->
-            <div class="right-col photo-area">
-                <div class="photo-frame">
-                    <img id="photo-souvenir" alt="Ma photo">
-                    <span id="photo-placeholder"> </span>
-                    <div class="photo-tag"><span>*</span> JMAF '27</div>
-                </div>
-                
-                <div class="zigzag">
-                    <div></div><div></div><div></div>
-                </div>
-
-                <!-- Messages -->
-                <div id="msg-vendu" class="message-vendu"></div>
-                <div id="msg-attente" class="message-attente">  En attente d'enregistrement...</div>
-            </div>
-        </div>
-        
-        <!-- Boutons d'action -->
-        <input type="file" id="input-photo" accept="image/*">
-        <button id="btn-photo" class="btn btn-photo" onclick="document.getElementById('input-photo').click()">  Choisir ma photo</button>
-        <button id="btn-download" class="btn btn-download" onclick="telechargerSouvenir()">  Télécharger ma carte</button>
-        <button id="btn-vendeur" class="btn btn-vendeur" onclick="continuerVersVente()">  Enregistrer</button>
-    </div>
-
-    <script>
-        const urlParams = new URLSearchParams(window.location.search);
-        const codeQr = urlParams.get('code');
-        const isFromVendeur = urlParams.get('source') === 'vendeur';
-        
-        if (codeQr) {
-            document.getElementById('code-billet').innerText = codeQr;
-        }
-
-        fetch(`/api/tickets/${codeQr}`)
-            .then(res => res.json().then(data => ({ status: res.status, body: data })))
-            .then(res => {
-                const msgVendu = document.getElementById('msg-vendu');
-                const msgAttente = document.getElementById('msg-attente');
-                const btnVendeur = document.getElementById('btn-vendeur');
-                const btnPhoto = document.getElementById('btn-photo');
-
-                if (res.status === 200) {
-                    if (isFromVendeur) {
-                        btnVendeur.style.display = 'flex';
-                    } else {
-                        msgAttente.style.display = 'block';
-                    }
-                } else if (res.status === 400 && res.body.detail.includes("déjà été vendu")) {
-                    msgVendu.style.display = 'block';
-                    msgVendu.innerText = "  Billet Valide";
-                    
-                    btnPhoto.style.display = 'flex';
-
-                    fetch(`/api/protocole/tickets/${codeQr}`)
-                        .then(r => r.json())
-                        .then(data => {
-                            if(data.acheteur) {
-                                document.getElementById('nom-acheteur').innerText = data.acheteur.nom_complet;
-                                document.getElementById('paroisse-acheteur').innerText = data.acheteur.paroisse;
-                            }
-                        }).catch(() => {});
-                } else {
-                    msgVendu.style.display = 'block';
-                    msgVendu.style.background = '#ef4444';
-                    msgVendu.innerText = "  " + res.body.detail;
-                }
-            })
-            .catch(err => console.log("Erreur de vérification", err));
-
-        // GESTION DE LA PHOTO
-        document.getElementById('input-photo').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    const img = document.getElementById('photo-souvenir');
-                    img.src = event.target.result;
-                    img.style.display = 'block';
-                    
-                    document.getElementById('photo-placeholder').style.display = 'none';
-                    document.getElementById('btn-photo').style.display = 'none';
-                    document.getElementById('btn-download').style.display = 'flex';
-                };
-                reader.readAsDataURL(file);
-            }
-        });
-
-        // TÉLÉCHARGER
-        function telechargerSouvenir() {
-            const zone = document.getElementById('capture-zone');
-            const btnPhoto = document.getElementById('btn-photo');
-            const btnDownload = document.getElementById('btn-download');
-            const btnVendeur = document.getElementById('btn-vendeur');
-            const msgAttente = document.getElementById('msg-attente');
+            document.getElementById('punchline-input').blur();
 
             btnPhoto.style.display = 'none';
             btnDownload.style.display = 'none';
             btnVendeur.style.display = 'none';
             msgAttente.style.display = 'none';
 
+            // On s'assure que l'image de fond est bien appliquée
             html2canvas(zone, { backgroundColor: '#1a1a1a', scale: 2 }).then(canvas => {
                 const link = document.createElement('a');
                 link.download = `MaCarte_JMAF_${codeQr}.png`;
