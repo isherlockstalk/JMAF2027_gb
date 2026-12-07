@@ -15,7 +15,7 @@
             background-size: 20px 20px;
             color: white; 
             margin: 0; 
-            padding: 20px; 
+            padding: 10px; 
             display: flex; 
             justify-content: center; 
             align-items: center; 
@@ -23,16 +23,16 @@
             flex-direction: column;
         }
         
-        /* --- LA CARTE (TAILLE MOYENNE) --- */
+        /* --- LA CARTE (CARRÉ) --- */
         .card-container { 
             position: relative; 
             width: 100%; 
-            max-width: 420px; /* Taille moyenne, idéale pour mobile et PC */
-            aspect-ratio: 1 / 1; /* CARRÉ PARFAIT */
+            max-width: 420px; 
+            aspect-ratio: 1 / 1; 
             background: #222222; 
             border: 3px solid #fbbf24; 
             border-radius: 18px; 
-            padding: 15px; 
+            padding: 12px 15px; /* Marges réduites */
             display: flex;
             flex-direction: column;
             justify-content: space-between; 
@@ -43,53 +43,53 @@
         
         /* --- EN-TÊTE --- */
         .header { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; }
-        .logo-area { display: flex; align-items: center; gap: 5px; }
-        .logo-bracket { font-family: 'Space Mono', monospace; color: #fbbf24; font-size: 18px; font-weight: bold; }
-        .logo-text { font-size: 15px; font-weight: 700; line-height: 1; }
-        .logo-sub { font-size: 7px; font-family: 'Space Mono', monospace; background: white; color: black; padding: 2px 5px; border-radius: 10px; display: inline-block; margin-top: 2px;}
+        .logo-area { display: flex; align-items: center; gap: 4px; }
+        .logo-bracket { font-family: 'Space Mono', monospace; color: #fbbf24; font-size: 16px; font-weight: bold; }
+        .logo-text { font-size: 14px; font-weight: 700; line-height: 1; }
+        .logo-sub { font-size: 6px; font-family: 'Space Mono', monospace; background: white; color: black; padding: 1px 5px; border-radius: 10px; display: inline-block; margin-top: 2px;}
         
-        .year-area { text-align: right; border: 1px solid #fbbf24; padding: 3px 8px; border-radius: 8px; }
-        .year { font-size: 16px; font-weight: 700; color: white; }
-        .year-sub { font-size: 6px; color: #a3a3a3; text-transform: uppercase; }
+        .year-area { text-align: right; border: 1px solid #fbbf24; padding: 2px 6px; border-radius: 8px; }
+        .year { font-size: 14px; font-weight: 700; color: white; }
+        .year-sub { font-size: 5px; color: #a3a3a3; text-transform: uppercase; }
 
         /* --- BADGES --- */
-        .badges { width: 100%; display: flex; gap: 6px; margin-top: 2px; }
-        .badge-yellow { background: #fbbf24; color: black; font-size: 7px; font-weight: 700; padding: 3px 8px; border-radius: 12px; }
-        .badge-outline { border: 1px solid #555; color: #a3a3a3; font-family: 'Space Mono', monospace; font-size: 7px; padding: 3px 8px; border-radius: 12px; }
+        .badges { width: 100%; display: flex; gap: 6px; margin-top: 0px; }
+        .badge-yellow { background: #fbbf24; color: black; font-size: 6px; font-weight: 700; padding: 2px 6px; border-radius: 10px; }
+        .badge-outline { border: 1px solid #555; color: #a3a3a3; font-family: 'Space Mono', monospace; font-size: 6px; padding: 2px 6px; border-radius: 10px; }
 
-        /* --- PHOTO --- */
-        .photo-area { display: flex; flex-direction: column; align-items: center; margin: 3px 0; }
+        /* --- PHOTO (Réduite) --- */
+        .photo-area { display: flex; flex-direction: column; align-items: center; margin: 2px 0; }
         .photo-frame { 
-            width: 130px; 
-            height: 130px; 
+            width: 110px; /* Réduit de 130 à 110 */
+            height: 110px; 
             border-radius: 10px; 
             border: 2px solid #fbbf24; 
             background: #000; 
             position: relative; 
             overflow: hidden;
-            box-shadow: 4px 4px 0px rgba(251, 191, 36, 0.2); 
+            box-shadow: 3px 3px 0px rgba(251, 191, 36, 0.2); 
         }
         #photo-souvenir { width: 100%; height: 100%; object-fit: cover; display: none; }
-        #photo-placeholder { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 35px; color: #333; }
-        .photo-tag { position: absolute; bottom: 4px; right: 4px; background: white; color: black; font-size: 6px; font-weight: 700; font-family: 'Space Mono', monospace; padding: 1px 4px; border-radius: 4px; }
+        #photo-placeholder { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 30px; color: #333; }
+        .photo-tag { position: absolute; bottom: 3px; right: 3px; background: white; color: black; font-size: 5px; font-weight: 700; font-family: 'Space Mono', monospace; padding: 1px 3px; border-radius: 4px; }
         .photo-tag span { color: #ef4444; }
-        .zigzag { display: flex; gap: 2px; justify-content: center; margin-top: 4px; }
-        .zigzag div { width: 4px; height: 4px; background: #fbbf24; transform: rotate(45deg); }
+        .zigzag { display: flex; gap: 1px; justify-content: center; margin-top: 3px; }
+        .zigzag div { width: 3px; height: 3px; background: #fbbf24; transform: rotate(45deg); }
 
         /* --- INFOS PARTICIPANT --- */
-        .user-info { text-align: center; margin-top: 2px; }
-        .badge-slogan { background: #fbbf24; color: black; font-size: 7px; font-weight: 700; padding: 2px 8px; border-radius: 12px; display: inline-block; margin-bottom: 2px; }
-        .user-name { font-size: 18px; font-weight: 700; margin: 0; }
-        .user-parish { font-size: 9px; color: #a3a3a3; margin-top: 1px; font-family: 'Space Mono', monospace; }
+        .user-info { text-align: center; margin-top: 0px; }
+        .badge-slogan { background: #fbbf24; color: black; font-size: 6px; font-weight: 700; padding: 2px 6px; border-radius: 10px; display: inline-block; margin-bottom: 1px; }
+        .user-name { font-size: 16px; font-weight: 700; margin: 0; }
+        .user-parish { font-size: 8px; color: #a3a3a3; margin-top: 0px; font-family: 'Space Mono', monospace; }
 
         /* --- PUNCHLINE --- */
-        .quote-container { position: relative; width: 100%; padding: 0 10px; margin-top: 3px; }
+        .quote-container { position: relative; width: 100%; padding: 0 10px; margin-top: 2px; }
         .quote-box { 
             border: 1px dashed #fbbf24; 
-            border-radius: 8px; 
-            padding: 4px; 
+            border-radius: 6px; 
+            padding: 3px; 
             background: rgba(0,0,0,0.3);
-            min-height: 30px;
+            min-height: 25px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -101,27 +101,27 @@
             border: none;
             color: white;
             font-family: 'Space Grotesk', sans-serif;
-            font-size: 10px;
+            font-size: 9px;
             font-weight: 700;
             text-align: center;
             outline: none;
             resize: none;
         }
         .quote-input::placeholder { color: #555; font-style: italic; font-weight: 400; }
-        .quote-deco { position: absolute; font-family: 'Space Mono', monospace; color: #555; font-size: 16px; font-weight: bold; top: 50%; transform: translateY(-50%); }
-        .quote-deco.left { left: 0px; }
-        .quote-deco.right { right: 0px; }
+        .quote-deco { position: absolute; font-family: 'Space Mono', monospace; color: #555; font-size: 14px; font-weight: bold; top: 50%; transform: translateY(-50%); }
+        .quote-deco.left { left: -2px; }
+        .quote-deco.right { right: -2px; }
 
         /* --- FOOTER INFOS --- */
-        .footer-info { width: 100%; display: flex; justify-content: center; gap: 10px; border-top: 1px solid #333; padding-top: 6px; }
-        .info-item { display: flex; align-items: center; gap: 4px; }
-        .info-icon { border: 1px solid #555; border-radius: 4px; width: 18px; height: 18px; display: flex; justify-content: center; align-items: center; font-size: 8px; }
-        .info-text { font-size: 8px; font-weight: 700; }
-        .info-sub { font-size: 7px; color: #a3a3a3; font-family: 'Space Mono', monospace; }
+        .footer-info { width: 100%; display: flex; justify-content: center; gap: 8px; border-top: 1px solid #333; padding-top: 4px; }
+        .info-item { display: flex; align-items: center; gap: 3px; }
+        .info-icon { border: 1px solid #555; border-radius: 4px; width: 14px; height: 14px; display: flex; justify-content: center; align-items: center; font-size: 7px; }
+        .info-text { font-size: 7px; font-weight: 700; }
+        .info-sub { font-size: 6px; color: #a3a3a3; font-family: 'Space Mono', monospace; }
 
         /* --- BOUTONS --- */
-        .action-buttons { max-width: 420px; width: 100%; margin: 15px auto 0 auto; display: flex; flex-direction: column; gap: 10px; }
-        .btn { width: 100%; padding: 12px; border-radius: 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .action-buttons { max-width: 420px; width: 100%; margin: 10px auto 0 auto; display: flex; flex-direction: column; gap: 8px; }
+        .btn { width: 100%; padding: 10px; border-radius: 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 6px; }
         .btn-vendeur { background: #fbbf24; color: #000; display: none; border: 2px solid #fbbf24; }
         .btn-photo { background: transparent; color: #fbbf24; border: 2px solid #fbbf24; display: none; }
         .btn-download { background: #10b981; color: white; display: none; }
@@ -269,7 +269,6 @@
             const zone = document.getElementById('capture-zone');
             document.getElementById('punchline-input').blur();
 
-            // On capture exactement ce qui est à l'écran, en 3x pour la qualité
             html2canvas(zone, { 
                 backgroundColor: null, 
                 scale: 3, 
