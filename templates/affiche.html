@@ -32,10 +32,10 @@
             background: #222222; 
             border: 3px solid #fbbf24; 
             border-radius: 20px; 
-            padding: 20px; 
+            padding: 15px 20px; /* Un peu moins de padding en haut/bas */
             display: flex;
             flex-direction: column;
-            justify-content: space-between; /* Pousse le header en haut et le footer en bas */
+            justify-content: space-between; 
             box-shadow: 0 15px 40px rgba(0,0,0,0.6);
             overflow: hidden;
         }
@@ -56,9 +56,9 @@
             display: flex;
             width: 100%;
             height: 100%;
-            align-items: center;
+            align-items: center; /* Centre verticalement */
             justify-content: space-between;
-            gap: 15px; /* Espace entre le texte et la photo */
+            gap: 15px; 
             margin: 10px 0;
         }
 
@@ -71,11 +71,11 @@
             height: 100%;
         }
 
-        .badges { display: flex; gap: 6px; margin-bottom: 15px; }
+        .badges { display: flex; gap: 6px; margin-bottom: 10px; }
         .badge-yellow { background: #fbbf24; color: black; font-size: 8px; font-weight: 700; padding: 3px 8px; border-radius: 12px; }
         .badge-outline { border: 1px solid #555; color: #a3a3a3; font-family: 'Space Mono', monospace; font-size: 8px; padding: 3px 8px; border-radius: 12px; }
 
-        .user-info { margin-bottom: 15px; }
+        .user-info { margin-bottom: 10px; }
         .badge-slogan { background: #fbbf24; color: black; font-size: 8px; font-weight: 700; padding: 3px 10px; border-radius: 12px; display: inline-block; margin-bottom: 5px; }
         .user-name { font-size: 24px; font-weight: 700; margin: 0; line-height: 1.1; }
         .user-parish { font-size: 11px; color: #a3a3a3; margin-top: 3px; font-family: 'Space Mono', monospace; }
@@ -112,15 +112,16 @@
 
         /* --- COLONNE DROITE : PHOTO PORTRAIT --- */
         .right-col {
-            width: 160px; /* Largeur fixe de la colonne */
+            width: 160px; 
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
         }
         
         .photo-frame { 
             width: 100%; 
-            height: 240px; /* Format RECTANGLE DEBOUT (Portrait) */
+            height: 210px; /* Hauteur réduite de 240 à 210 pour laisser la place au footer */
             border-radius: 12px; 
             border: 3px solid #fbbf24; 
             background: #000; 
@@ -134,7 +135,7 @@
         .photo-tag span { color: #ef4444; }
 
         /* --- FOOTER INFOS --- */
-        .footer-info { width: 100%; display: flex; justify-content: space-between; border-top: 1px solid #333; padding-top: 10px; }
+        .footer-info { width: 100%; display: flex; justify-content: space-between; border-top: 1px solid #333; padding-top: 8px; margin-top: auto; }
         .info-item { display: flex; align-items: center; gap: 6px; }
         .info-icon { border: 1px solid #555; border-radius: 5px; width: 22px; height: 22px; display: flex; justify-content: center; align-items: center; font-size: 10px; }
         .info-text { font-size: 9px; font-weight: 700; }
@@ -149,7 +150,7 @@
         
         #input-photo { display: none; }
         
-        /* Petite ligne décorative */
+        /* Zigzag déco */
         .zigzag { display: flex; gap: 2px; justify-content: center; margin-top: 5px; }
         .zigzag div { width: 5px; height: 5px; background: #fbbf24; transform: rotate(45deg); }
     </style>
@@ -159,7 +160,7 @@
     
     <div class="card-container" id="capture-zone">
         
-        <!-- Header (En haut) -->
+        <!-- Header -->
         <div class="header">
             <div class="logo-area">
                 <span class="logo-bracket">{</span>
@@ -175,10 +176,10 @@
             </div>
         </div>
 
-        <!-- Contenu principal (2 colonnes) -->
+        <!-- Contenu principal -->
         <div class="main-content">
             
-            <!-- Colonne de gauche (Infos + Punchline) -->
+            <!-- Infos + Punchline -->
             <div class="left-col">
                 <div class="badges">
                     <div class="badge-yellow">✦ PARTICIPANT</div>
@@ -200,7 +201,7 @@
                 </div>
             </div>
 
-            <!-- Colonne de droite (Photo Portrait) -->
+            <!-- Photo Portrait -->
             <div class="right-col">
                 <div class="photo-frame">
                     <img id="photo-souvenir" alt="Ma photo">
@@ -213,7 +214,7 @@
             </div>
         </div>
 
-        <!-- Footer (En bas) -->
+        <!-- Footer -->
         <div class="footer-info">
             <div class="info-item">
                 <div class="info-icon"> </div>
